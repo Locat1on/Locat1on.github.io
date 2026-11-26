@@ -17,9 +17,16 @@ npm run dev
 
 main 分支保存 src/、public/、配置及 package-lock.json。node_modules/ 和 dist/ 不提交。已移除 Jekyll，不再需要 Ruby。
 
-- src/App.tsx：页面编排
-- src/components/sections/：页面内容
+- src/App.tsx：终端与背景的组合，命令切换页面时更换背景形态
+- src/components/Terminal.tsx：终端界面（输入、历史、Tab 补全、快捷命令）
+- src/components/GrainMass.tsx：颗粒丝绸背景，当前为自研 Canvas 占位实现，接口对齐 React Bits Pro 的 Grain Mass
+- src/lib/shell.ts：命令解析与执行（管道、ls、cat、grep、wc 等）
+- src/data/content.ts：页面内容（简介、科研、成果、联系方式）
 - src/index.css：主题和公共样式
+
+页面是一个终端：`bio`、`research`、`achievements`、`contact` 查看内容，`help` 查看全部命令。
+
+获得 React Bits Pro 许可证后，可执行 `npx shadcn@latest add @reactbits-starter/grain-mass-tw` 安装正式组件，再把 App.tsx 中的 GrainMass 导入指向它。许可证密钥只放在本地环境变量中，不要提交。
 - public/images/avatar.jpg：照片
 - .github/workflows/deploy.yml：自动构建部署
 
