@@ -1,34 +1,32 @@
 import { useCallback, useEffect, useState } from 'react'
 import type {
   AudioPreferences,
-  MemoriesData,
+  FortuneItem,
+  HungWish,
   SiteConfig,
-  TimelineNode,
-  WishesData,
 } from '@/data/types'
 import {
-  getMemories,
+  MAX_TREE_WISHES,
+  getFortunes,
   getSiteConfig,
-  getTimeline,
-  getWishes,
+  loadHungWishes,
+  saveHungWishes,
 } from '@/services/dataService'
 import { audioManager } from '@/audio/audioManager'
 import { IntroScreen } from '@/components/IntroScreen'
 import { RitualScreen } from '@/components/RitualScreen'
 import { HubScreen } from '@/components/HubScreen'
 import type { DrawerKey } from '@/components/HubScreen'
-import { TimelineDrawer } from '@/components/drawers/TimelineDrawer'
-import { MemoryDrawer } from '@/components/drawers/MemoryDrawer'
-import { WishesDrawer } from '@/components/drawers/WishesDrawer'
+import { MusicDrawer } from '@/components/drawers/MusicDrawer'
+import { FortuneDrawer } from '@/components/drawers/FortuneDrawer'
+import { WishTreeDrawer, wishOrnamentColor } from '@/components/drawers/WishTreeDrawer'
 import { SoundDrawer } from '@/components/drawers/SoundDrawer'
 
 type Act = 'intro' | 'ritual' | 'hub'
 
 interface PageData {
   siteConfig: SiteConfig
-  timeline: TimelineNode[]
-  memories: MemoriesData
-  wishes: WishesData
+  fortunes: FortuneItem[]
 }
 
 export function App() {
@@ -38,17 +36,15 @@ export function App() {
   const [audioPrefs, setAudioPrefs] = useState<AudioPreferences>(() =>
     audioManager.getPreferences(),
   )
+  const [treeWishes, setTreeWishes] = useState<HungWish[]>(() => loadHungWishes())
 
   useEffect(() => {
     let cancelled = false
-    void Promise.all([
-      getSiteConfig(),
-      getTimeline(),
-      getMemories(),
-      getWishes(),
-    ]).then(([siteConfig, timeline, memories, wishes]) => {
-      if (!cancelled) setData({ siteConfig, timeline, memories, wishes })
-    })
+    void Promise.all([getSiteConfig(), getFortunes()]).then(
+      ([siteConfig, fortunes]) => {
+        if (!cancelled) setData({ siteConfig, fortunes })
+      },
+    )
     const unsubscribe = audioManager.subscribe(setAudioPrefs)
     return () => {
       cancelled = true
@@ -65,11 +61,38 @@ export function App() {
     if (!open) setActiveDrawer(null)
   }, [])
 
+  const handleAddWish = useCallback((text: string) => {
+    const trimmed = text.trim().slice(0, 14)
+    if (!trimmed) return
+    setTreeWishes((prev) => {
+      if (prev.length >= MAX_TREE_WISHES) return prev
+      const next: HungWish[] = [
+        ...prev,
+        {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          text: trimmed,
+          colorIndex: prev.length,
+          createdAt: Date.now(),
+        },
+      ]
+      saveHungWishes(next)
+      return next
+    })
+  }, [])
+
+  const handleRemoveWish = useCallback((id: string) => {
+    setTreeWishes((prev) => {
+      const next = prev.filter((wish) => wish.id !== id)
+      saveHungWishes(next)
+      return next
+    })
+  }, [])
+
   if (!data) {
     return <main className="min-h-dvh bg-paper" aria-busy="true" />
   }
 
-  const { siteConfig, timeline, memories, wishes } = data
+  const { siteConfig, fortunes } = data
 
   return (
     <main className="min-h-dvh bg-paper text-ink">
@@ -86,26 +109,29 @@ export function App() {
             config={siteConfig}
             activeDrawer={activeDrawer}
             onOpenDrawer={(key) => setActiveDrawer(key)}
+            wishColors={treeWishes.map((wish) => wishOrnamentColor(wish.colorIndex))}
           />
         )}
       </div>
 
       {act === 'hub' ? (
         <>
-          <TimelineDrawer
-            open={activeDrawer === 'timeline'}
+          <MusicDrawer
+            open={activeDrawer === 'music'}
             onOpenChange={closeDrawer}
-            nodes={timeline}
+            preferences={audioPrefs}
           />
-          <MemoryDrawer
-            open={activeDrawer === 'memory'}
+          <FortuneDrawer
+            open={activeDrawer === 'fortune'}
             onOpenChange={closeDrawer}
-            memories={memories}
+            fortunes={fortunes}
           />
-          <WishesDrawer
+          <WishTreeDrawer
             open={activeDrawer === 'wishes'}
             onOpenChange={closeDrawer}
-            wishes={wishes}
+            wishes={treeWishes}
+            onAdd={handleAddWish}
+            onRemove={handleRemoveWish}
           />
           <SoundDrawer
             open={activeDrawer === 'sound'}

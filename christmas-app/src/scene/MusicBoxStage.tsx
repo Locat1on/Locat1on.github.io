@@ -22,6 +22,7 @@ export function MusicBoxStage({
   compact = false,
   modelUrl = DEFAULT_MUSIC_BOX_MODEL_URL,
   parallaxLayers,
+  wishColors,
   className,
   children,
 }: MusicBoxStageProps) {
@@ -114,6 +115,7 @@ export function MusicBoxStage({
             spinning={spinning}
             paused={paused}
             reducedMotion={reducedMotion}
+            wishColors={wishColors}
           />
         </svg>
       )}

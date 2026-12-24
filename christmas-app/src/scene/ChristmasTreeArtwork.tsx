@@ -3,7 +3,30 @@ interface ChristmasTreeArtworkProps {
   spinning: boolean
   paused: boolean
   reducedMotion: boolean
+  wishColors?: string[]
 }
+
+export const WISH_ORNAMENT_COLORS = [
+  '#D9B268',
+  '#8C3A5E',
+  '#6F8FA3',
+  '#3C6B5A',
+  '#C99662',
+  '#587A8C',
+]
+
+const WISH_SLOTS: ReadonlyArray<{ x: number; y: number }> = [
+  { x: 120, y: 61 },
+  { x: 111, y: 107 },
+  { x: 131, y: 107 },
+  { x: 95, y: 132 },
+  { x: 120, y: 135 },
+  { x: 146, y: 132 },
+  { x: 79, y: 152 },
+  { x: 161, y: 152 },
+  { x: 101, y: 165 },
+  { x: 139, y: 165 },
+]
 
 interface LightDot {
   x: number
@@ -65,6 +88,7 @@ export function ChristmasTreeArtwork({
   spinning,
   paused,
   reducedMotion,
+  wishColors = [],
 }: ChristmasTreeArtworkProps) {
   const playState = paused || reducedMotion ? 'paused' : 'running'
   const twinkleState = spinning && !reducedMotion ? 'running' : 'paused'
@@ -235,6 +259,20 @@ export function ChristmasTreeArtwork({
           />
         </g>
       ))}
+
+      {/* 访客挂上树的心愿球：细挂绳、黄铜小帽与高光 */}
+      {wishColors.slice(0, WISH_SLOTS.length).map((color, index) => {
+        const slot = WISH_SLOTS[index]
+        return (
+          <g key={`${slot.x}-${slot.y}`} className="animate-act-enter">
+            <line x1={slot.x} y1={slot.y - 9} x2={slot.x} y2={slot.y - 4.5} stroke="#A89778" strokeWidth="1" />
+            <circle cx={slot.x} cy={slot.y} r={active ? 8.5 : 6} fill={color} opacity={active ? 0.16 : 0} />
+            <rect x={slot.x - 2} y={slot.y - 5.4} width="4" height="2" rx="0.6" fill="#B69C72" />
+            <circle cx={slot.x} cy={slot.y} r={4.3} fill={color} />
+            <circle cx={slot.x - 1.3} cy={slot.y - 1.3} r={1.2} fill="#FFFDF8" opacity="0.55" />
+          </g>
+        )
+      })}
 
       {/* 树顶黄铜星星 */}
       <circle cx="120" cy="40" r="24" fill="url(#tree-star-halo)" />

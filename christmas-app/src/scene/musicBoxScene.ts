@@ -46,6 +46,8 @@ export interface MusicBoxStageProps {
   modelUrl?: string
   /** mode === 'parallax' 时的图层列表，缺省使用容器内已有的子元素做视差 */
   parallaxLayers?: ParallaxLayerConfig[]
+  /** 圣诞树上已挂起的心愿挂球颜色，仅绘制内置 SVG 插画模式 */
+  wishColors?: string[]
   className?: string
   /** 占位模式下叠加在舞台中央的附加内容 */
   children?: ReactNode

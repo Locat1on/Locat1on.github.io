@@ -1,21 +1,20 @@
 import siteConfigJson from '@/data/siteConfig.json'
-import timelineJson from '@/data/timeline.json'
-import memoriesJson from '@/data/memories.json'
-import wishesJson from '@/data/wishes.json'
+import fortunesJson from '@/data/fortunes.json'
 import type {
   AudioPreferences,
-  MemoriesData,
+  FortuneItem,
+  HungWish,
   SiteConfig,
-  TimelineNode,
-  WishCompletionMap,
-  WishesData,
 } from '@/data/types'
 
 export const STORAGE_PREFIX = 'christmas:'
 export const STORAGE_KEYS = {
-  wishes: `${STORAGE_PREFIX}wishes`,
   audio: `${STORAGE_PREFIX}audio`,
+  melody: `${STORAGE_PREFIX}melody`,
+  treeWishes: `${STORAGE_PREFIX}treeWishes`,
 } as const
+
+export const MAX_TREE_WISHES = 10
 
 export const DEFAULT_AUDIO_PREFERENCES: AudioPreferences = {
   enabled: false,
@@ -28,54 +27,56 @@ export async function getSiteConfig(): Promise<SiteConfig> {
   return structuredClone(siteConfigJson)
 }
 
-export async function getTimeline(): Promise<TimelineNode[]> {
-  return structuredClone(timelineJson)
+export async function getFortunes(): Promise<FortuneItem[]> {
+  return structuredClone(fortunesJson)
 }
 
-export async function getMemories(): Promise<MemoriesData> {
-  return structuredClone(memoriesJson)
+export function loadMelodyId(): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE_KEYS.melody)
+  } catch {
+    return null
+  }
 }
 
-export async function getWishes(): Promise<WishesData> {
-  return structuredClone(wishesJson)
+export function saveMelodyId(id: string): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.melody, id)
+  } catch {
+    // Storage unavailable: keep session-only melody selection.
+  }
+}
+
+export function loadHungWishes(): HungWish[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.treeWishes)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter(
+        (item): item is HungWish =>
+          typeof item === 'object' &&
+          item !== null &&
+          typeof (item as HungWish).id === 'string' &&
+          typeof (item as HungWish).text === 'string',
+      )
+      .slice(0, MAX_TREE_WISHES)
+  } catch {
+    return []
+  }
+}
+
+export function saveHungWishes(wishes: HungWish[]): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.treeWishes, JSON.stringify(wishes))
+  } catch {
+    // Storage unavailable: wishes stay in-memory for this session.
+  }
 }
 
 function clampVolume(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback
-}
-
-export function loadWishCompletionMap(): WishCompletionMap {
-  const defaults: WishCompletionMap = Object.fromEntries(
-    wishesJson.items.map((item) => [item.id, item.completed]),
-  )
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEYS.wishes)
-    if (!raw) return defaults
-    const saved: unknown = JSON.parse(raw)
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return defaults
-    const result = { ...defaults }
-    for (const item of wishesJson.items) {
-      const value = (saved as Record<string, unknown>)[item.id]
-      if (typeof value === 'boolean') result[item.id] = value
-    }
-    return result
-  } catch {
-    return defaults
-  }
-}
-
-export function saveWishCompletionMap(map: WishCompletionMap): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEYS.wishes, JSON.stringify(map))
-  } catch {
-    // Storage unavailable (private mode or embedded browser quota): keep in-memory state only.
-  }
-}
-
-export function setWishCompleted(id: string, completed: boolean): WishCompletionMap {
-  const next = { ...loadWishCompletionMap(), [id]: completed }
-  saveWishCompletionMap(next)
-  return next
 }
 
 export function loadAudioPreferences(): AudioPreferences {

@@ -34,7 +34,8 @@
 - `christmas-app/index.html` 与样式表**不得读取主站的 `localStorage.theme`**，**不得自动挂载 `.dark` 类**，`<html>` 与 `<meta name="theme-color">` 固定为浅色纸感配置。
 - 本工程不定义 `.dark` 色彩令牌块；`color-scheme` 固定为 `light`。Tailwind 的 `dark:` 变体仅作为部分 shadcn 生成代码的兼容保留，运行时永不触发。
 - `christmas-app` 中所有 `localStorage` 键名**必须带 `christmas:` 前缀**，统一经由 `src/services/dataService.ts` 的 `STORAGE_KEYS` 读写：
-  - `christmas:wishes`：愿望勾选状态映射（`WishCompletionMap`）。
+  - `christmas:melody`：当前选中的八音盒旋律 ID（对应 `src/audio/melodies.ts` 中的曲目）。
+  - `christmas:treeWishes`：挂在圣诞树上的心愿列表（`HungWish[]`，最多 `MAX_TREE_WISHES = 10` 颗）。
   - `christmas:audio`：音频偏好设置（总开关 `enabled`、八音盒音量 `musicBoxVolume`、雪风音量 `snowWindVolume`、壁炉音量 `fireplaceVolume`，音量取值范围 `0` 到 `1`）。
 
 ## 3. 字体与排版
@@ -59,20 +60,14 @@
 
 1. **禁止静止四边框与分割线**：卡片、抽屉、弹窗、按钮、标签、提示条、列表项、图片容器与占位虚线框均不得默认添加 `border`、`border-t/b` 四边闭合框、`ring` 外框、`divide-y/divide-x` 或 `border-dashed` 装饰框；底部导航、抽屉头部、表单底部与清单行之间依靠留白与间距分隔。控件采用柔和圆角的实色块面（文字按钮 `rounded-[10px]`）或正圆形纯图标按钮（`rounded-full`），避免尖锐直角方框，也**不再满铺药丸胶囊**。
 2. **层级靠纸面阶梯与对齐**：信息分组与控件层级依靠三级纸色阶梯（`--paper` 画布 → `--surface` 抽屉纸面 → `--surface-warm` 燕麦色控件填充）配合左对齐、留白节奏与字号字重层级，而不是给每组内容画框。纸面越深一级代表越靠近交互控件，不使用冷灰或偏蓝的盒底充当常规容器。
-3. **输入区与一体化输入容器**：独立文本输入可保留极细单侧底边线（如 `border-b border-border/40`）并在 `focus-within` 时加深至主题点缀色；问答抽屉内的输入采用一体化悬浮容器（见第 7 条），内部输入框透明无底，不为输入框单独再套一层胶囊框。
+3. **输入区**：独立文本输入（如「许愿」抽屉的心愿输入框）保留极细单侧底边线（`border-b border-rule`）并在 `focus` 时加深至 `--accent-frost`，不为输入框单独再套一层四边框或胶囊框。
 4. **浮层柔和环境影**：只有悬浮提示（`Toaster`）、模态口令弹窗，以及浮于滚动问答内容之上的问答输入组合容器可使用低透明、大扩散半径的环境阴影与实色底面区分层级；主按钮、普通卡片、次级按钮与抽屉保持扁平无彩色投影。
 5. **造型母题「纸面层级与圆角阶」与装饰克制**：
    - 文字主/次按钮统一 `rounded-[10px]`（参考 Claude 暖纸体系的 `md`/`lg` 控件圆角，扁平实色填充、悬停仅改底色），吹气与点击兜底按钮保持同等尺寸与填充权重。
-   - `rounded-full` 正圆仅用于纯图标按钮（抽屉关闭键、问答发送键）、开关轨道与愿望勾选圆点；不作为文字按钮或预设问题标签的默认外形。
-   - 提问气泡用均匀 `rounded-2xl`（不做单侧缺角的小尾巴造型）；问答输入组合容器用 `rounded-[20px]`，呼应底部抽屉顶部的 `20px` 纸页弧度。
-   - 折角纸页（`.paper-letter`）**仅允许用于仪式短笺信纸这一处装饰重点**，严禁把折角、切角或同类剪纸装饰复制到按钮、标签、气泡、列表或照片上。
-   - `MusicBoxStage` 默认态为纸艺圣诞树音乐盒 SVG 插画（四层剪纸松枝、树顶黄铜星、暖金灯串与少量彩球、树下纸礼物盒、带发条钥匙的木纹圆柱底座、三层实色纸圆盘托底与罩内飘雪），不画同心描边圆环；发条触发后仅保留单段黄铜弧线自转与灯光明灭。所有动效均为 CSS 动画并受 `animation-play-state` 与 `prefers-reduced-motion` 控制。时间轴等照片位在无图或加载失败时不画大面积灰底占位框，仅保留一行小字注记。
-6. **键盘可达性不妥协**：去除静止边框不等于去除焦点反馈。按钮、输入框、开关与滑块必须保留清晰的 `focus-visible` 状态（柔和底色变化、底线加深或克制的焦点外晕 `focus-visible:ring-2`），严禁裸用无替代样式的 `outline-none`；一体化输入容器内的输入框由外层容器的 `focus-within:ring-2` 统一提供焦点外晕。滑块滑轨/滑块与开关轨道等功能性控件自身的轮廓线属于控件本体，予以保留。
-7. **AI 组件生态模式的取舍（只借结构与比例，不引运行时依赖）**：
-   - 问答消息参考 **AI Elements `Message`** 的非对称结构：提问为 `ml-auto max-w-[85%] rounded-2xl bg-paper` 的暖纸短气泡，回答直接以衬线正文排版在抽屉纸面上（`font-serif text-[15px] leading-8`），**不给回答加气泡底色盒**，让对话读起来像书页批注而非双栏聊天气泡框。
-   - 预设问题参考 **prompt-kit `PromptSuggestion` 的非胶囊列表态**：左对齐纵向文字行、静止态无底色、悬停/聚焦才浮现 `bg-paper` 柔和底块，配 `strokeWidth={1.5}` 的细箭头图标，不用一排排胶囊标签。
-   - 输入区参考 **prompt-kit / AI Elements `PromptInput`**：外层 `<form>` 作为一个整体纸面容器（`rounded-[20px] bg-paper` + 柔和环境影）包裹透明输入框与正圆发送键。
-   - 经查证 `@looseleaf/paper`、`@looseleaf/prompt-input`、`@looseleaf/seal` 均依赖其手绘 ink 线条引擎、`--ll-*` 令牌与全局主题，与安静纸画册气质不符，**不整件安装**；AI Elements、prompt-kit、assistant-ui 依赖流式 LLM 后端或额外 npm 包（如 `motion`、`streamdown`、`ai`），本工程问答为纯前端本地匹配，因此只借鉴其已验证的排版与容器结构，不新增依赖。
+   - `rounded-full` 正圆仅用于纯图标按钮（抽屉关闭键、曲匣播放/暂停键）、开关轨道与心愿列表色点；不作为文字按钮或预设心愿标签的默认外形（预设心愿标签统一 `rounded-[10px]`）。
+   - 折角纸页（`.paper-letter`）**仅允许用于仪式短笺信纸这一处装饰重点**，严禁把折角、切角或同类剪纸装饰复制到按钮、标签、卡片、列表或照片上。
+   - `MusicBoxStage` 默认态为纸艺圣诞树音乐盒 SVG 插画（四层剪纸松枝、树顶黄铜星、暖金灯串与少量彩球、树下纸礼物盒、带发条钥匙的木纹圆柱底座、三层实色纸圆盘托底与罩内飘雪），不画同心描边圆环；发条触发后仅保留单段黄铜弧线自转与灯光明灭。所有动效均为 CSS 动画并受 `animation-play-state` 与 `prefers-reduced-motion` 控制。访客挂上树的心愿球（`WISH_ORNAMENT_COLORS` 低饱和纸彩配色 + 细挂绳 + 黄铜小帽）为唯一动态叠加的挂饰元素，在 Hub 主树与「许愿」抽屉预览树上同步显示。
+6. **键盘可达性不妥协**：去除静止边框不等于去除焦点反馈。按钮、输入框、开关与滑块必须保留清晰的 `focus-visible` 状态（柔和底色变化、底线加深或克制的焦点外晕 `focus-visible:ring-2`），严禁裸用无替代样式的 `outline-none`。滑块滑轨/滑块与开关轨道等功能性控件自身的轮廓线属于控件本体，予以保留。
 
 ## 5. 三维模型布光与材质规范（供后续阶段参考）
 
@@ -83,7 +78,7 @@
 
 ## 6. 移动端专项约束
 
-- **软键盘遮挡**：记忆问答抽屉后续需专项真机测试并适配手机端软键盘弹出遮挡问题。当前 `src/components/ui/drawer.tsx`（shadcn `base-nova` 生成）底层为 `@base-ui/react/drawer`，默认**未接入** `Drawer.VirtualKeyboardProvider`（该导出在 `@base-ui/react` 中已存在）；接入时必须验证输入框不被键盘遮挡、列表可滚动、关闭抽屉后视口高度恢复。
+- **软键盘遮挡**：`DrawerShell` 支持 `keyboardAware` 属性，接入 `@base-ui/react/drawer` 的 `Drawer.VirtualKeyboardProvider`（当前「许愿」抽屉已开启）；含输入框的抽屉须验证输入框不被软键盘遮挡、列表可滚动、关闭抽屉后视口高度恢复。
 - **吹气检测兜底**：吹气检测（麦克风）必须保留**同等权重的点击兜底**入口（不允许只藏在小字里），当前采用本地引入的 React Bits `HoldButton`（`src/components/ui/hold-button.tsx`）：与麦克风按钮同为 `h-12`（48px）、同宽 `flex-1`、同底色 `bg-surface-warm`（`#EAE3D6`）与 `rounded-[10px]`；轻点立即点亮、按住约 0.8 秒随深孔雀蓝填充点亮，键盘 Enter/Space 亦可触发，保留 `focus-visible` 外晕。兼容微信等内置浏览器的限制（权限拒绝、无 `getUserMedia` 或音频会话被抢占时不报错、不阻塞主流程，提示语读取 `siteConfig.json` 的 `compatibilityNotice`）。
 
 ## 7. shadcn/ui（Base UI 版）与开源组件生态
@@ -91,7 +86,7 @@
 - 当前 `components.json`：`style: "base-nova"`（`base: base`），全局样式入口 `src/styles/index.css`，图标库 `lucide`。
 - 抽屉底层必须继续使用 **`@base-ui/react/drawer`**（已安装 `@base-ui/react`），**严禁安装或改用已停止维护的 `Vaul`**。
 - 抽屉、信笺、卡片优先用 `bg-surface`、`bg-paper`、`bg-surface-warm`、`text-ink` 与留白重写默认外观，去掉默认 `border` 分割线、四边描边与厚重圆角阴影，并保留克制的 `focus-visible` 反馈。
-- **React Bits 组件的引入方式**：按需将源码从官方 registry（`https://reactbits.dev/r/<Name>-TS-TW`）复制进 `src/components/ui/` 并适配纸感配色与中文无障碍文案，不整库安装。当前已引入两个零 npm 依赖组件（MIT + Commons Clause）：`click-spark.tsx`（`shape="star"`，香槟金/暖金双色星点，包裹仪式页，点亮瞬间从树顶星位置迸发一次）与 `hold-button.tsx`（已去除自带 inset 描边阴影与英文提示，`--hb-shadow: none`）。后续若引入依赖 `motion` 的组件，须先确认再安装依赖；`@hugeicons/*` 图标依赖一律改写为现有 `lucide-react`（`strokeWidth={1.5}`）。
+- **React Bits 组件的引入方式**：按需将源码从官方 registry（`https://reactbits.dev/r/<Name>-TS-TW`）复制进 `src/components/ui/` 并适配纸感配色与中文无障碍文案，不整库安装。当前已引入两个零 npm 依赖组件（MIT + Commons Clause）：`click-spark.tsx`（`shape="star"`，香槟金/暖金星点，包裹仪式页与「圣诞签」抽签卡片）与 `hold-button.tsx`（已去除自带 inset 描边阴影与英文提示，`--hb-shadow: none`）。后续若引入依赖 `motion` 的组件，须先确认再安装依赖；`@hugeicons/*` 图标依赖一律改写为现有 `lucide-react`（`strokeWidth={1.5}`）。
 
 ### 已配置的注册表命名空间（本轮仅配置，不批量安装业务组件）
 
@@ -111,5 +106,10 @@
 ## 8. 口令与数据约定
 
 - 触发口令集中维护在 `src/data/siteConfig.json` 的 `passphrases` 数组（初始为 `["1225", "/christmas"]`，校验时大小写不敏感），修改口令只改这一处数据源。
-- 文案与内容数据均放在 `src/data/*.json`，通过 `src/services/dataService.ts` 异步读取；本地匹配问答逻辑在 `src/services/qaMatcher.ts`，纯前端运行，不上传任何输入内容。
-- **零写信负担的仪式短笺**：`siteConfig.json` 的 `letterParagraphs` 预置为**一句现成的非隐私圣诞祝福**（页面拥有者无需撰写长信，想个性化时只需替换这一条字符串），`handwrittenTargets` 保持数组首项画圈、次项画线的对应关系（当前 `["圣诞快乐", "暖光"]`）。流程简化为「吹气/点击点亮圣诞树 → 直接展开两三行折角祝福笺并展示 `翻阅画册` 按钮」，不再设置“展开短笺”中间页或三段式长信页。
+- 文案与内容数据均放在 `src/data/*.json`（当前为 `siteConfig.json` 与 `fortunes.json`），通过 `src/services/dataService.ts` 异步读取；全部内容在前端本地运行，不上传任何用户输入。原先依赖页面拥有者撰写私人材料的「时间轴」「记忆问答」抽屉及 `qaMatcher.ts` 已移除。
+- **零写信负担的仪式短笺**：`siteConfig.json` 的 `letterParagraphs` 预置为**一句现成的非隐私圣诞祝福**（页面拥有者无需撰写长信，想个性化时只需替换这一条字符串），`handwrittenTargets` 保持数组首项画圈、次项画线的对应关系（当前 `["圣诞快乐", "暖光"]`）。流程简化为「吹气/点击点亮圣诞树 → 直接展开折角祝福笺并展示 `翻阅画册` 按钮」。
+- **Hub 底部四个抽屉（`DrawerKey = 'music' | 'fortune' | 'wishes' | 'sound'`）**：全部为打开即可玩、无需写材料的成品体验：
+  - **曲匣（`MusicDrawer`）**：`src/audio/melodies.ts` 内置 4 段原创八音盒旋律（纯五声/自然音阶 Web Audio 梳齿合成），点选即切歌并自动开启播放，旋律 ID 持久化在 `christmas:melody`；下方 8 颗手弹梳齿（C5–C6）通过独立 `chimeGain` 通道试听单音，不受背景循环静音影响。
+  - **圣诞签（`FortuneDrawer`）**：从 `src/data/fortunes.json`（公有领域咏雪诗句 + 原创冬日寄语）随机抽取，`再抽一张` 避开当前项，支持一键复制寄语到剪贴板；不持久化抽签结果。
+  - **许愿（`WishTreeDrawer`）**：8 个一键预设心愿 + 可选自定义输入（最多 14 字，底线输入框），挂上的心愿球持久化在 `christmas:treeWishes`（上限 10 颗），可单颗「摘下」；主界面圣诞树与抽屉内预览树实时同步显示。
+  - **声音（`SoundDrawer`）**：八音盒、雪风、壁炉三轨音量与总开关混音面板，偏好持久化在 `christmas:audio`。

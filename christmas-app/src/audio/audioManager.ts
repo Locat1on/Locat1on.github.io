@@ -1,8 +1,12 @@
 import {
   loadAudioPreferences,
+  loadMelodyId,
   saveAudioPreferences,
+  saveMelodyId,
 } from '../services/dataService'
 import type { AudioPreferences } from '../data/types'
+import { getMelodyById } from './melodies'
+import type { MelodyDefinition } from './melodies'
 
 export type AudioTrackKey = 'musicBoxVolume' | 'snowWindVolume' | 'fireplaceVolume'
 
@@ -18,40 +22,6 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12)
 }
 
-// 原创 12 小节 3/4 拍冬日八音盒旋律：C 宫五声音阶（C D E G A）为主音，和声走向 Am-F-C-G 循环后收束于 C。
-// 不引用任何影视配乐、圣诞颂歌或受版权保护的旋律。
-const MELODY_BARS: readonly (readonly number[])[] = [
-  [81, 0, 76],
-  [81, 84, 81],
-  [79, 76, 79],
-  [74, 79, 0],
-  [81, 84, 88],
-  [86, 84, 81],
-  [79, 76, 74],
-  [79, 0, 74],
-  [76, 81, 84],
-  [86, 81, 79],
-  [76, 74, 72],
-  [74, 76, 72],
-]
-
-// 每小节三拍分解和弦（低音铺底，MIDI）
-const CHORD_BARS: readonly (readonly number[])[] = [
-  [57, 64, 69], // Am
-  [53, 60, 65], // F
-  [48, 55, 60], // C
-  [55, 59, 62], // G
-  [57, 64, 69], // Am
-  [53, 60, 65], // F
-  [48, 55, 60], // C
-  [55, 59, 62], // G
-  [57, 64, 69], // Am
-  [53, 60, 65], // F
-  [48, 55, 60], // C
-  [48, 55, 64], // C 收束
-]
-
-const BEAT_SECONDS = 0.64
 const LOOKAHEAD_MS = 90
 const SCHEDULE_AHEAD_SECONDS = 0.35
 
@@ -59,14 +29,16 @@ class AudioManager {
   private ctx: AudioContext | null = null
   private masterGain: GainNode | null = null
   private musicBoxGain: GainNode | null = null
+  private chimeGain: GainNode | null = null
   private windGain: GainNode | null = null
   private fireGain: GainNode | null = null
 
   private schedulerTimer: number | null = null
   private nextNoteTime = 0
-  private melodyStep = 0 // 每小节 3 步，共 36 步
+  private melodyStep = 0
   private noiseBuffer: AudioBuffer | null = null
 
+  private melodyId = getMelodyById(loadMelodyId()).id
   private prefs: AudioPreferences = loadAudioPreferences()
   private listeners = new Set<PreferencesListener>()
   private visibilityBound = false
@@ -116,6 +88,29 @@ class AudioManager {
   /** 点亮音乐盒时开启八音盒与环境音（保留用户已调好的各轨音量） */
   enableFromRitual(): void {
     this.setEnabled(true)
+  }
+
+  getMelodyId(): string {
+    return this.melodyId
+  }
+
+  setMelody(id: string): void {
+    this.melodyId = getMelodyById(id).id
+    saveMelodyId(this.melodyId)
+    this.melodyStep = 0
+    if (this.ctx) {
+      this.nextNoteTime = this.ctx.currentTime + 0.06
+    }
+  }
+
+  /** 手弹琴键试听：独立输出通道，不受背景循环静音影响 */
+  playTineNote(midi: number): void {
+    const ctx = this.unlock()
+    if (!ctx || !this.chimeGain || document.hidden) return
+    const freq = midiToFreq(midi)
+    const now = ctx.currentTime + 0.005
+    this.playTine(this.chimeGain, freq, now, 0.26, 1.9)
+    this.playTine(this.chimeGain, freq * 2, now + 0.004, 0.05, 0.9)
   }
 
   /** UI 传入 0–100，内部转换为 0–1 并实时写入 christmas:audio */
@@ -200,8 +195,17 @@ class AudioManager {
     windGain.connect(master)
     fireGain.connect(master)
 
+    const chimeGain = ctx.createGain()
+    chimeGain.gain.value = 1
+    const chimeFilter = ctx.createBiquadFilter()
+    chimeFilter.type = 'lowpass'
+    chimeFilter.frequency.value = 5200
+    chimeGain.connect(chimeFilter)
+    chimeFilter.connect(ctx.destination)
+
     this.masterGain = master
     this.musicBoxGain = musicBoxGain
+    this.chimeGain = chimeGain
     this.windGain = windGain
     this.fireGain = fireGain
     this.noiseBuffer = this.createNoiseBuffer(ctx)
@@ -312,36 +316,41 @@ class AudioManager {
   private scheduleAhead() {
     const ctx = this.ctx
     if (!ctx || !this.prefs.enabled || document.hidden) return
+    const song: MelodyDefinition = getMelodyById(this.melodyId)
+    const totalSteps = song.melody.length * song.stepsPerBar
     while (this.nextNoteTime < ctx.currentTime + SCHEDULE_AHEAD_SECONDS) {
-      this.scheduleStep(this.melodyStep, this.nextNoteTime)
-      this.nextNoteTime += BEAT_SECONDS
-      this.melodyStep = (this.melodyStep + 1) % (MELODY_BARS.length * 3)
+      this.scheduleStep(this.melodyStep, this.nextNoteTime, song)
+      this.nextNoteTime += song.beatSeconds
+      this.melodyStep = (this.melodyStep + 1) % totalSteps
     }
   }
 
-  private scheduleStep(step: number, time: number) {
-    const bar = Math.floor(step / 3)
-    const beatInBar = step % 3
-    const melodyMidi = MELODY_BARS[bar][beatInBar]
-    if (melodyMidi > 0) {
-      this.playTine(midiToFreq(melodyMidi), time, 0.22, 1.9)
+  private scheduleStep(step: number, time: number, song: MelodyDefinition) {
+    const barCount = song.melody.length
+    const bar = Math.floor(step / song.stepsPerBar) % barCount
+    const stepInBar = step % song.stepsPerBar
+    const melodyMidi = song.melody[bar]?.[stepInBar] ?? 0
+    if (melodyMidi > 0 && this.musicBoxGain) {
+      this.playTine(this.musicBoxGain, midiToFreq(melodyMidi), time, 0.22, 1.9)
       // 极轻八度泛音叠层，模拟金属梳齿余韵
-      this.playTine(midiToFreq(melodyMidi + 12), time + 0.004, 0.045, 0.9)
+      this.playTine(this.musicBoxGain, midiToFreq(melodyMidi + 12), time + 0.004, 0.045, 0.9)
     }
-    const chordMidi = CHORD_BARS[bar][beatInBar]
-    this.playTine(midiToFreq(chordMidi), time, 0.085, 1.6)
+    const chordMidi = song.chords[bar]?.[stepInBar] ?? 0
+    if (chordMidi > 0 && this.musicBoxGain) {
+      this.playTine(this.musicBoxGain, midiToFreq(chordMidi), time, 0.085, 1.6)
+    }
 
     // 壁炉稀疏轻爆裂声：低概率、短时、小音量
     if (this.prefs.fireplaceVolume > 0 && Math.random() < 0.42) {
-      const crackleTime = time + Math.random() * BEAT_SECONDS * 0.9
+      const crackleTime = time + Math.random() * song.beatSeconds * 0.9
       this.playCrackle(crackleTime, 0.18 + Math.random() * 0.35)
     }
   }
 
   /** 单根八音盒梳齿：正弦基音 + 短促衰减的泛音列 */
-  private playTine(freq: number, time: number, peak: number, decay: number) {
+  private playTine(dest: GainNode, freq: number, time: number, peak: number, decay: number) {
     const ctx = this.ctx
-    if (!ctx || !this.musicBoxGain) return
+    if (!ctx) return
 
     const partials: Array<[number, number, number]> = [
       [1, peak, decay],
@@ -358,7 +367,7 @@ class AudioManager {
       env.gain.linearRampToValueAtTime(gainValue, time + 0.005)
       env.gain.exponentialRampToValueAtTime(0.0001, time + tail)
       osc.connect(env)
-      env.connect(this.musicBoxGain)
+      env.connect(dest)
       osc.start(time)
       osc.stop(time + tail + 0.05)
     }
