@@ -27,6 +27,8 @@ interface TerminalProps {
   toggleTheme: () => void;
   onComposition: (c: GrainComposition) => void;
   onActivity: () => void;
+  onSecretRedirect?: (path: string) => void;
+  disabled?: boolean;
 }
 
 const PROMPT = '>';
@@ -47,7 +49,7 @@ function commonPrefix(items: string[]) {
   return p;
 }
 
-export function Terminal({ theme, toggleTheme, onComposition, onActivity }: TerminalProps) {
+export function Terminal({ theme, toggleTheme, onComposition, onActivity, onSecretRedirect, disabled = false }: TerminalProps) {
   const hist = useRef<string[]>([]);
   const histPos = useRef(-1);
   const draft = useRef('');
@@ -96,6 +98,13 @@ export function Terminal({ theme, toggleTheme, onComposition, onActivity }: Term
 
   useEffect(() => () => window.clearInterval(typing.current), []);
 
+  useEffect(() => {
+    if (disabled) {
+      window.clearTimeout(typing.current);
+      inputRef.current?.blur();
+    }
+  }, [disabled]);
+
   const run = (line: string) => {
     const trimmed = line.trim();
     setValue('');
@@ -108,6 +117,10 @@ export function Terminal({ theme, toggleTheme, onComposition, onActivity }: Term
     const res = execute(trimmed, makeCtx());
     if (res.clear) setEntries([]);
     else setEntries((e) => [...e, { id: nextId++, cmd: trimmed, lines: res.lines }]);
+    if (res.redirect) {
+      onSecretRedirect?.(res.redirect);
+      return;
+    }
     if (res.composition) onComposition(res.composition);
     const doc = isDocCommand(trimmed);
     if (doc && res.composition) window.history.replaceState(null, '', `#${doc}`);
@@ -115,7 +128,7 @@ export function Terminal({ theme, toggleTheme, onComposition, onActivity }: Term
   };
 
   const inject = (cmd: string) => {
-    if (busy) return;
+    if (busy || disabled) return;
     window.clearInterval(typing.current);
     setBusy(true);
     setValue('');
@@ -125,7 +138,7 @@ export function Terminal({ theme, toggleTheme, onComposition, onActivity }: Term
       setValue(cmd.slice(0, i));
       if (i >= cmd.length) {
         window.clearInterval(typing.current);
-        window.setTimeout(() => {
+        typing.current = window.setTimeout(() => {
           run(cmd);
           setBusy(false);
           inputRef.current?.focus();
@@ -156,7 +169,7 @@ export function Terminal({ theme, toggleTheme, onComposition, onActivity }: Term
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.nativeEvent.isComposing) return;
+    if (disabled || e.nativeEvent.isComposing) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       run(value);
@@ -212,7 +225,7 @@ export function Terminal({ theme, toggleTheme, onComposition, onActivity }: Term
             <button
               key={c}
               type="button"
-              disabled={busy}
+              disabled={busy || disabled}
               onClick={() => inject(c)}
               className="rounded-md border border-border/70 px-2.5 py-0.5 font-mono text-xs text-muted-foreground transition-colors duration-200 hover:border-accent/60 hover:text-accent disabled:opacity-50"
             >
@@ -225,7 +238,7 @@ export function Terminal({ theme, toggleTheme, onComposition, onActivity }: Term
           ref={scrollRef}
           className="relative flex-1 overflow-y-auto px-4 py-4 font-mono [text-shadow:0_0_10px_hsl(var(--background)),0_0_3px_hsl(var(--background))] text-[13px] leading-relaxed sm:px-6 sm:text-[15px]"
           onClick={() => {
-            if (!window.getSelection()?.toString()) inputRef.current?.focus();
+            if (!disabled && !window.getSelection()?.toString()) inputRef.current?.focus();
           }}
         >
           {entries.map((en, idx) => {
@@ -260,7 +273,7 @@ export function Terminal({ theme, toggleTheme, onComposition, onActivity }: Term
             <input
               ref={inputRef}
               value={value}
-              disabled={busy}
+              disabled={busy || disabled}
               onChange={(e) => setValue(e.target.value)}
               onKeyDown={onKeyDown}
               autoFocus

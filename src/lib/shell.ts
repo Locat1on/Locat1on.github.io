@@ -1,5 +1,6 @@
 import { about, achievements, profile, research } from '@/data/content';
 import type { GrainComposition } from '@/components/GrainMass';
+import { matchesSecretPassphrase, CHRISTMAS_TARGET_PATH } from './secretPassphrases';
 
 export type Tone = 'plain' | 'dim' | 'accent' | 'strong' | 'error';
 export interface OutLine {
@@ -21,6 +22,7 @@ export interface Result {
   lines: OutLine[];
   composition?: GrainComposition;
   clear?: boolean;
+  redirect?: string;
 }
 
 interface Command {
@@ -333,6 +335,12 @@ for (const name of docNames) {
 export const commandNames = [...Object.keys(commands), ...Object.keys(aliases)];
 
 export function execute(line: string, base: Omit<Ctx, 'stdin'>): Result {
+  if (matchesSecretPassphrase(line)) {
+    return {
+      lines: [L('passphrase accepted — opening a quiet page…', 'dim')],
+      redirect: CHRISTMAS_TARGET_PATH,
+    };
+  }
   let stdin: string | null = null;
   let result: Result = { lines: [] };
   for (const stage of splitPipe(line)) {

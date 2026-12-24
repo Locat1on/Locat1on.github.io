@@ -1,0 +1,31 @@
+[
+  {
+    "id": "node-01",
+    "indexLabel": "01",
+    "date": "2023.12.25",
+    "title": "第一片雪花落下的时刻",
+    "summary": "示例节点摘要：记录一个普通冬日里被记住的瞬间，后续替换为真实片段。"
+  },
+  {
+    "id": "node-02",
+    "indexLabel": "02",
+    "date": "2024.12.24",
+    "title": "街角橱窗里的暖光",
+    "summary": "示例节点摘要：橱窗里的微缩小屋亮着灯，像一座可以随身携带的音乐盒。"
+  },
+  {
+    "id": "node-03",
+    "indexLabel": "03",
+    "date": "2025.12.24",
+    "title": "一封没有寄出的信",
+    "summary": "示例节点摘要：信纸折成四折，夹进常翻的一本书里。",
+    "imagePath": "/christmas/photos/placeholder.webp"
+  },
+  {
+    "id": "node-04",
+    "indexLabel": "04",
+    "date": "2026.12.25",
+    "title": "今年的冬夜序曲",
+    "summary": "示例节点摘要：预留为当前纪念日的节点位置。"
+  }
+]

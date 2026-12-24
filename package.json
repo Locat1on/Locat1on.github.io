@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm --prefix christmas-app run build",
+    "dev:christmas": "npm --prefix christmas-app run dev",
+    "build:christmas": "npm --prefix christmas-app run build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
