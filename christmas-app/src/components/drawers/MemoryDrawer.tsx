@@ -71,7 +71,7 @@ export function MemoryDrawer({
               key={question}
               type="button"
               onClick={() => ask(question)}
-              className="rounded-[2px] border border-rule bg-paper px-3 py-2 text-left text-xs leading-5 text-ink transition-colors hover:border-accent-frost hover:text-accent-teal"
+              className="rounded-full bg-paper px-4 py-2 text-left text-xs leading-5 text-ink transition-colors hover:bg-surface-frost/70 hover:text-accent-teal focus-visible:bg-surface-frost focus-visible:text-accent-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/30"
             >
               {question}
             </button>
@@ -86,10 +86,10 @@ export function MemoryDrawer({
           ) : (
             turns.map((turn) => (
               <div key={turn.id} className="space-y-2.5 text-left">
-                <div className="ml-auto max-w-[85%] border border-rule bg-paper px-3.5 py-2.5 text-sm leading-6 text-ink">
+                <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-[5px] bg-paper px-4 py-2.5 text-sm leading-6 text-ink">
                   {turn.question}
                 </div>
-                <div className="max-w-[92%] border-l-2 border-accent-brass bg-paper/50 px-3.5 py-2.5 font-serif text-sm leading-7 text-ink">
+                <div className="max-w-[92%] rounded-2xl rounded-tl-[5px] bg-surface-frost/40 px-4 py-3 font-serif text-sm leading-7 text-ink">
                   {turn.answer}
                 </div>
               </div>
@@ -100,7 +100,7 @@ export function MemoryDrawer({
 
       <form
         onSubmit={handleSubmit}
-        className="flex shrink-0 items-center gap-2 border-t border-rule bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        className="flex shrink-0 items-center gap-2 bg-surface px-4 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
         <input
           ref={inputRef}
@@ -115,13 +115,13 @@ export function MemoryDrawer({
           enterKeyHint="send"
           placeholder="写下想问的片段…"
           aria-label="记忆问答输入框"
-          className="h-11 min-w-0 flex-1 rounded-[2px] border border-rule bg-paper px-3 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent-frost focus:outline-none"
+          className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/35"
         />
         <button
           type="submit"
           disabled={!input.trim()}
           aria-label="发送问题"
-          className="flex h-11 shrink-0 items-center justify-center border border-accent-teal bg-accent-teal px-4 text-sm text-paper transition-opacity hover:opacity-90 disabled:border-rule disabled:bg-surface disabled:text-ink-muted"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-teal text-paper transition-colors hover:bg-[#1d3d4c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-ink/[0.08] disabled:text-ink-muted"
         >
           <ArrowUp className="h-4 w-4" strokeWidth={1.5} />
         </button>

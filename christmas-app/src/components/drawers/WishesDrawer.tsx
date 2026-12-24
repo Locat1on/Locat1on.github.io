@@ -39,7 +39,7 @@ export function WishesDrawer({ open, onOpenChange, wishes }: WishesDrawerProps) 
       description={`目标日期 ${wishes.targetDate}`}
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
-        <div className="border-b border-rule pb-6 text-left">
+        <div className="pb-2 text-left">
           <p className="text-xs text-ink-muted">{wishes.targetLabel}</p>
           <div className="mt-3 flex items-baseline gap-3">
             <span className="font-display text-7xl leading-none tracking-tight text-ink tabular-nums">
@@ -54,7 +54,7 @@ export function WishesDrawer({ open, onOpenChange, wishes }: WishesDrawerProps) 
           </p>
         </div>
 
-        <ul className="divide-y divide-rule">
+        <ul className="mt-4 space-y-1">
           {wishes.items.map((item) => {
             const checked = completionMap[item.id] ?? item.completed
             return (
@@ -64,13 +64,13 @@ export function WishesDrawer({ open, onOpenChange, wishes }: WishesDrawerProps) 
                   role="checkbox"
                   aria-checked={checked}
                   onClick={() => toggle(item.id, item.title)}
-                  className="flex w-full items-start gap-3 py-4 text-left transition-colors hover:bg-paper/60"
+                  className="flex w-full items-start gap-3 rounded-[3px] py-3.5 text-left transition-colors hover:bg-paper/70 focus-visible:bg-paper focus-visible:outline-none"
                 >
                   <span
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border ${
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
                       checked
-                        ? 'border-accent-teal bg-accent-teal text-paper'
-                        : 'border-ink-muted/60 bg-paper text-transparent'
+                        ? 'bg-accent-teal text-paper'
+                        : 'bg-ink/[0.09] text-transparent'
                     }`}
                   >
                     {checked ? <Check className="h-3.5 w-3.5" strokeWidth={1.5} /> : null}

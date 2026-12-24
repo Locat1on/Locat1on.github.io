@@ -34,14 +34,14 @@ export function DrawerShell({
     <Drawer open={open} onOpenChange={onOpenChange}>
       {keyboardAware ? <DrawerPrimitive.VirtualKeyboardProvider /> : null}
       <DrawerContent
-        className="rounded-t-[3px] border-t border-rule bg-surface text-ink shadow-none sm:mx-auto sm:max-w-lg pb-[var(--drawer-keyboard-inset,0px)] transition-[transform,height,padding-bottom] duration-450"
+        className="bg-surface text-ink shadow-none sm:mx-auto sm:max-w-lg pb-[var(--drawer-keyboard-inset,0px)] transition-[transform,height,padding-bottom] duration-450"
         style={
           {
             '--drawer-content-max-height': maxHeight,
           } as CSSProperties
         }
       >
-        <DrawerHeader className="relative shrink-0 border-b border-rule px-6 pt-5 pb-4 text-left">
+        <DrawerHeader className="relative shrink-0 px-6 pt-5 pb-2 text-left">
           <DrawerTitle className="font-serif text-lg font-semibold text-ink text-left">
             {title}
           </DrawerTitle>
@@ -52,7 +52,7 @@ export function DrawerShell({
           ) : null}
           <DrawerClose
             aria-label={`关闭${title}抽屉`}
-            className="absolute top-4 right-5 flex h-8 w-8 items-center justify-center border border-transparent text-ink-muted transition-colors hover:border-rule hover:text-ink"
+            className="absolute top-4 right-5 flex h-8 w-8 items-center justify-center rounded-[2px] text-ink-muted transition-colors hover:bg-paper/70 hover:text-ink focus-visible:bg-paper focus-visible:text-ink focus-visible:outline-none"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </DrawerClose>

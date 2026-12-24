@@ -79,7 +79,7 @@ export function IntroScreen({ config, onOpen }: IntroScreenProps) {
         <button
           type="button"
           onClick={onOpen}
-          className="animate-paper-blur-in mt-24 border border-accent-teal bg-accent-teal px-10 py-3 text-sm tracking-widest text-paper transition-opacity duration-300 hover:opacity-90"
+          className="animate-paper-blur-in mt-24 rounded-full bg-accent-teal px-9 py-3.5 text-sm tracking-[0.2em] text-paper shadow-[0_10px_24px_-12px_rgba(38,76,94,0.45)] transition-colors duration-300 hover:bg-[#1d3d4c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/45 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           style={{ animationDelay: '0.62s' }}
         >
           开启音乐盒

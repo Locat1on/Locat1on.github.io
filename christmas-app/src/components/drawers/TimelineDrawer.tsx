@@ -23,7 +23,7 @@ export function TimelineDrawer({ open, onOpenChange, nodes }: TimelineDrawerProp
         {nodes.map((node, index) => (
           <article
             key={node.id}
-            className={`py-6 text-left ${index > 0 ? 'border-t border-rule' : ''}`}
+            className={`text-left ${index === 0 ? 'pt-3 pb-8' : 'pt-8 pb-8'}`}
           >
             <div className="flex items-baseline gap-4">
               <span className="font-display text-2xl leading-none text-accent-brass">
@@ -40,7 +40,7 @@ export function TimelineDrawer({ open, onOpenChange, nodes }: TimelineDrawerProp
               {node.summary}
             </p>
             {node.imagePath && !failedImages[node.id] ? (
-              <div className="mt-4 aspect-[16/10] w-full overflow-hidden border border-rule bg-paper">
+              <div className="mt-5 aspect-[16/10] w-full overflow-hidden rounded-[6px] bg-paper/50">
                 <img
                   src={node.imagePath}
                   alt={node.title}
@@ -52,13 +52,11 @@ export function TimelineDrawer({ open, onOpenChange, nodes }: TimelineDrawerProp
                 />
               </div>
             ) : node.imagePath ? (
-              <div className="mt-4 flex aspect-[16/7] w-full flex-col items-center justify-center gap-2 border border-dashed border-rule bg-paper/70 text-ink-muted">
-                <ImageIcon className="h-5 w-5 text-accent-brass" strokeWidth={1.5} />
-                <span className="text-xs">照片留白，待装订</span>
-              </div>
-            ) : (
-              <div className="mt-4 h-px w-12 bg-rule" aria-hidden="true" />
-            )}
+              <p className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
+                <ImageIcon className="h-3.5 w-3.5 text-accent-brass" strokeWidth={1.5} />
+                照片留白，待装订
+              </p>
+            ) : null}
           </article>
         ))}
         <div className="h-4" />

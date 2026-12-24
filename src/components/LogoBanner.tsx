@@ -27,7 +27,7 @@ export function LogoBanner() {
   const cols = rows[0].length;
 
   return (
-    <div className="mb-4 w-fit max-w-full rounded-lg border border-accent/50 px-4 py-3 sm:px-6 sm:py-4">
+    <div className="mb-4 w-fit max-w-full py-2">
       <p className="mb-3 text-accent">✻ Welcome to</p>
       <div
         className="logo-grid"

@@ -127,6 +127,34 @@
   }
 }
 
+/* 唯一折角纸页：仅用于仪式短笺信纸本身，不在按钮、标签或气泡上复用 */
+.paper-letter {
+  --fold-size: 32px;
+  position: relative;
+  background-color: transparent;
+  background-image: conic-gradient(
+    from 90deg at calc(100% - var(--fold-size)) 0px,
+    transparent 0deg,
+    transparent 45deg,
+    #fcf9f2 45.3deg
+  );
+  filter:
+    drop-shadow(0 14px 24px -14px rgba(35, 32, 28, 0.24))
+    drop-shadow(0 2px 5px -2px rgba(35, 32, 28, 0.08));
+}
+
+.paper-letter::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold-size);
+  height: var(--fold-size);
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  background: linear-gradient(225deg, #fbf8f1 0%, #ece6da 22%, #d9d0bf 100%);
+}
+
 /* 极低透明度纸纹颗粒，纯内联 SVG filter，无网络请求 */
 .paper-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");

@@ -124,10 +124,10 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
               <button
                 type="button"
                 onClick={handleMicButton}
-                className={`flex flex-1 items-center justify-center gap-2 border py-3.5 text-sm transition-colors ${
+                className={`flex flex-1 items-center justify-center gap-2 rounded-full py-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/40 ${
                   listening
-                    ? 'border-accent-frost bg-surface-frost text-accent-teal'
-                    : 'border-rule bg-surface text-ink hover:border-accent-frost'
+                    ? 'bg-accent-teal text-paper'
+                    : 'bg-[#ECE6D9] text-ink hover:bg-[#E3DCCB]'
                 }`}
               >
                 <Wind className="h-4 w-4" strokeWidth={1.5} />
@@ -136,7 +136,7 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
               <button
                 type="button"
                 onClick={triggerLight}
-                className="flex flex-1 items-center justify-center gap-2 border border-rule bg-surface py-3.5 text-sm text-ink transition-colors hover:border-accent-frost"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#ECE6D9] py-3.5 text-sm text-ink transition-colors hover:bg-[#E3DCCB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/40"
               >
                 <Hand className="h-4 w-4" strokeWidth={1.5} />
                 点击点亮
@@ -150,7 +150,7 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
             {showCompatNotice ? (
               <p
                 data-testid="compat-notice"
-                className="mt-4 border-t border-rule pt-3 text-left text-xs leading-5 text-ink-muted"
+                className="mt-5 text-left text-xs leading-5 text-ink-muted"
               >
                 {config.compatibilityNotice}
               </p>
@@ -167,14 +167,14 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
                 setLetterOpen(true)
                 toast('短笺已展开')
               }}
-              className="mt-7 border border-accent-teal bg-accent-teal px-8 py-3 text-sm tracking-wider text-paper transition-opacity hover:opacity-90"
+              className="mt-7 rounded-full bg-accent-teal px-8 py-3.5 text-sm tracking-widest text-paper shadow-[0_10px_24px_-12px_rgba(38,76,94,0.45)] transition-colors hover:bg-[#1d3d4c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
             >
               展开短笺
             </button>
           </div>
         ) : (
           <div className="animate-act-enter mt-8">
-            <article className="border border-rule bg-surface px-6 py-8 text-left">
+            <article className="paper-letter px-7 py-9 text-left sm:px-9">
               <div className="font-display text-xl text-ink-muted">
                 <HandDrawn
                   type="underline"
@@ -191,7 +191,7 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
                   </p>
                 ))}
               </div>
-              <div className="mt-8 flex items-end justify-between border-t border-rule pt-5">
+              <div className="mt-8 flex items-end justify-between pt-2">
                 <span className="font-serif text-xs text-ink-muted">
                   写于冬日
                 </span>
@@ -203,7 +203,7 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
               <button
                 type="button"
                 onClick={onEnterHub}
-                className="border border-accent-teal bg-accent-teal px-10 py-3 text-sm tracking-widest text-paper transition-opacity hover:opacity-90"
+                className="rounded-full bg-accent-teal px-10 py-3.5 text-sm tracking-widest text-paper shadow-[0_10px_24px_-12px_rgba(38,76,94,0.45)] transition-colors hover:bg-[#1d3d4c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
               >
                 翻阅画册
               </button>

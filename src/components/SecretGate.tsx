@@ -69,7 +69,7 @@ function PassphraseDialog({ onClose, onVerified }: PassphraseDialogProps) {
         aria-modal="true"
         aria-label="Passphrase"
         onKeyDown={handleDialogKeyDown}
-        className="w-full max-w-sm rounded-xl border border-border/60 bg-background/95 p-5 font-mono text-foreground shadow-[0_24px_90px_-30px_hsl(var(--ring)/0.45)]"
+        className="w-full max-w-sm rounded-xl bg-background/95 p-5 font-mono text-foreground shadow-[0_24px_80px_-24px_hsl(var(--ring)/0.35)] backdrop-blur-md"
       >
         <div className="mb-4 flex items-center justify-between text-xs text-muted-foreground">
           <span>passphrase</span>
@@ -77,13 +77,13 @@ function PassphraseDialog({ onClose, onVerified }: PassphraseDialogProps) {
             type="button"
             aria-label="Close passphrase dialog"
             onClick={onClose}
-            className="p-1 text-muted-foreground transition-colors hover:text-accent"
+            className="p-1 text-muted-foreground transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
           >
             <X size={14} />
           </button>
         </div>
         <form onSubmit={handleSubmit}>
-          <label className="flex items-center gap-2 rounded-lg border border-border/70 bg-background/20 px-3 py-2 text-sm focus-within:border-accent/60">
+          <label className="flex items-center gap-2 border-b border-border/40 bg-transparent px-1 py-2 text-sm focus-within:border-accent">
             <span className="text-accent">&gt;</span>
             <input
               ref={inputRef}
@@ -143,7 +143,7 @@ export function SecretGate({ open, onOpenChange, transitioning, onVerified }: Se
             e.stopPropagation();
             onOpenChange(true);
           }}
-          className="fixed bottom-3 right-3 z-30 rounded-md border border-border/50 bg-background/50 p-2 text-muted-foreground opacity-30 backdrop-blur-sm transition-opacity duration-300 hover:opacity-85 focus-visible:opacity-90 focus-visible:outline-none"
+          className="fixed bottom-3 right-3 z-30 rounded-md bg-background/40 p-2 text-muted-foreground opacity-30 backdrop-blur-sm transition-all duration-300 hover:opacity-85 focus-visible:bg-background/80 focus-visible:text-accent focus-visible:opacity-90 focus-visible:outline-none"
         >
           <Snowflake size={14} aria-hidden="true" />
         </button>

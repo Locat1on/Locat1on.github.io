@@ -50,9 +50,9 @@ export function HubScreen({
 
       <nav
         aria-label="画册底部导航"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-b from-paper/0 via-paper/90 to-paper pt-4 pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="mx-auto flex max-w-md items-stretch justify-around px-2">
+        <div className="mx-auto flex max-w-md items-stretch justify-around px-2 pb-1">
           {NAV_ITEMS.map(({ key, label, Icon }) => {
             const selected = activeDrawer === key
             return (

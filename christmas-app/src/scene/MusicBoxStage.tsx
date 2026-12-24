@@ -108,48 +108,14 @@ export function MusicBoxStage({
           viewBox="0 0 240 240"
           className="h-full w-full overflow-visible"
           role="img"
-          aria-label="香槟金圆环底座与微缩手办占位线稿"
+          aria-label="浅霜底色圆盘托底与微缩手办占位线稿"
         >
-          {/* 静态外圈细线与底座盘 */}
-          <circle
-            cx="120"
-            cy="120"
-            r="104"
-            fill="none"
-            stroke="var(--accent-brass)"
-            strokeWidth="0.8"
-            opacity="0.55"
-          />
-          <circle
-            cx="120"
-            cy="120"
-            r="96"
-            fill="none"
-            stroke="var(--accent-brass)"
-            strokeWidth="0.5"
-            opacity="0.35"
-          />
-          <ellipse
-            cx="120"
-            cy="188"
-            rx="62"
-            ry="11"
-            fill="none"
-            stroke="var(--accent-brass)"
-            strokeWidth="1"
-          />
-          <ellipse
-            cx="120"
-            cy="185"
-            rx="50"
-            ry="7.5"
-            fill="none"
-            stroke="var(--accent-brass)"
-            strokeWidth="0.6"
-            opacity="0.6"
-          />
+          {/* 柔和浅霜/暖纸圆形底色托底，不画同心描边圆环 */}
+          <circle cx="120" cy="120" r="104" fill="var(--surface-frost)" opacity="0.38" />
+          <circle cx="120" cy="120" r="92" fill="var(--paper)" opacity="0.72" />
+          <ellipse cx="120" cy="182" rx="54" ry="9" fill="var(--accent-brass)" opacity="0.16" />
 
-          {/* 发条触发后缓慢自转的刻度环与雪花标记 */}
+          {/* 发条触发后缓慢自转的单段弧线指示 */}
           <g
             className={ringAnimationClass}
             style={
@@ -161,45 +127,19 @@ export function MusicBoxStage({
                 : undefined
             }
           >
-            {Array.from({ length: 24 }).map((_, i) => {
-              const angle = (i * 15 * Math.PI) / 180
-              const r1 = i % 4 === 0 ? 88 : 91
-              const r2 = 95
-              return (
-                <line
-                  key={i}
-                  x1={120 + r1 * Math.cos(angle)}
-                  y1={120 + r1 * Math.sin(angle)}
-                  x2={120 + r2 * Math.cos(angle)}
-                  y2={120 + r2 * Math.sin(angle)}
-                  stroke="var(--accent-brass)"
-                  strokeWidth={i % 4 === 0 ? 1.1 : 0.6}
-                  opacity="0.8"
-                />
-              )
-            })}
-            {[45, 135, 225, 315].map((deg) => {
-              const rad = ((deg - 90) * Math.PI) / 180
-              const x = 120 + 72 * Math.cos(rad)
-              const y = 120 + 72 * Math.sin(rad)
-              return (
-                <g key={deg} transform={`translate(${x} ${y})`}>
-                  <circle
-                    r="6.5"
-                    fill="var(--paper)"
-                    stroke="var(--accent-frost)"
-                    strokeWidth="0.7"
-                    opacity="0.95"
-                  />
-                  <path
-                    d="M-4 0H4M0 -4V4M-2.8 -2.8L2.8 2.8M-2.8 2.8L2.8 -2.8"
-                    stroke="var(--accent-frost)"
-                    strokeWidth="0.7"
-                    strokeLinecap="round"
-                  />
-                </g>
-              )
-            })}
+            <circle
+              cx="120"
+              cy="120"
+              r="90"
+              fill="none"
+              stroke="var(--accent-brass)"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeDasharray="145 420"
+              transform="rotate(-70 120 120)"
+              opacity={active ? 0.78 : 0.3}
+              style={{ transition: 'opacity 0.6s ease' }}
+            />
           </g>
 
           {/* 卡通手办占位轮廓：小皇冠、盘发头型、立领斗篷与长裙线条 */}

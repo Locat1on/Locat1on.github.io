@@ -31,7 +31,7 @@ export function SoundDrawer({
       maxHeight="56dvh"
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <div className="flex items-center justify-between border-b border-rule pb-5">
+        <div className="flex items-center justify-between pb-2">
           <div className="text-left">
             <p className="text-sm text-ink">总开关</p>
             <p className="mt-0.5 text-xs text-ink-muted">
@@ -51,7 +51,7 @@ export function SoundDrawer({
           </Switch.Root>
         </div>
 
-        <div className="mt-5 space-y-5">
+        <div className="mt-6 space-y-5">
           {TRACKS.map((track) => {
             const value = Math.round(preferences[track.key] * 100)
             return (
