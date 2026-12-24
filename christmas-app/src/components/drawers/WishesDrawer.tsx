@@ -64,7 +64,7 @@ export function WishesDrawer({ open, onOpenChange, wishes }: WishesDrawerProps) 
                   role="checkbox"
                   aria-checked={checked}
                   onClick={() => toggle(item.id, item.title)}
-                  className="flex w-full items-start gap-3 rounded-[3px] py-3.5 text-left transition-colors hover:bg-paper/70 focus-visible:bg-paper focus-visible:outline-none"
+                  className="-mx-3 flex items-start gap-3 rounded-[10px] px-3 py-3.5 text-left transition-colors hover:bg-paper focus-visible:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/30"
                 >
                   <span
                     className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${

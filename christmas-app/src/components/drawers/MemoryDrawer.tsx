@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowUp } from 'lucide-react'
+import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import type { MemoriesData } from '@/data/types'
 import { matchMemoryAnswer } from '@/services/qaMatcher'
 import { DrawerShell } from './DrawerShell'
@@ -63,35 +63,39 @@ export function MemoryDrawer({
     >
       <div
         ref={listRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-3 pb-6"
       >
-        <div className="flex flex-wrap gap-2 text-left">
+        <div className="flex flex-col items-stretch text-left">
           {memories.presetQuestions.map((question) => (
             <button
               key={question}
               type="button"
               onClick={() => ask(question)}
-              className="rounded-full bg-paper px-4 py-2 text-left text-xs leading-5 text-ink transition-colors hover:bg-surface-frost/70 hover:text-accent-teal focus-visible:bg-surface-frost focus-visible:text-accent-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/30"
+              className="group -mx-3 flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13px] leading-5 text-ink-muted transition-colors hover:bg-paper hover:text-ink focus-visible:bg-paper focus-visible:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/30"
             >
-              {question}
+              <span className="min-w-0 flex-1">{question}</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0 text-accent-brass opacity-60 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                strokeWidth={1.5}
+              />
             </button>
           ))}
         </div>
 
-        <div className="mt-5 space-y-5" aria-live="polite">
+        <div className="mt-7 space-y-8" aria-live="polite">
           {turns.length === 0 ? (
             <p className="max-w-[30em] text-left text-xs leading-6 text-ink-muted">
               纸页里先留一小片空白，等第一个问题落下。
             </p>
           ) : (
             turns.map((turn) => (
-              <div key={turn.id} className="space-y-2.5 text-left">
-                <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-[5px] bg-paper px-4 py-2.5 text-sm leading-6 text-ink">
+              <div key={turn.id} className="space-y-3 text-left">
+                <div className="ml-auto w-fit max-w-[85%] rounded-2xl bg-paper px-4 py-2.5 text-sm leading-6 text-ink">
                   {turn.question}
                 </div>
-                <div className="max-w-[92%] rounded-2xl rounded-tl-[5px] bg-surface-frost/40 px-4 py-3 font-serif text-sm leading-7 text-ink">
+                <p className="max-w-[34em] pr-3 font-serif text-[15px] leading-8 text-ink text-left">
                   {turn.answer}
-                </div>
+                </p>
               </div>
             ))
           )}
@@ -100,7 +104,7 @@ export function MemoryDrawer({
 
       <form
         onSubmit={handleSubmit}
-        className="flex shrink-0 items-center gap-2 bg-surface px-4 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        className="mx-4 mt-2 mb-[calc(0.75rem+env(safe-area-inset-bottom))] flex shrink-0 items-center gap-3 rounded-[20px] bg-paper px-4 py-2.5 shadow-[0_8px_28px_-16px_rgba(35,32,28,0.32)] transition-shadow focus-within:ring-2 focus-within:ring-accent-frost/35"
       >
         <input
           ref={inputRef}
@@ -115,13 +119,13 @@ export function MemoryDrawer({
           enterKeyHint="send"
           placeholder="写下想问的片段…"
           aria-label="记忆问答输入框"
-          className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/35"
+          className="h-8 min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted/65 focus:outline-none focus-visible:outline-none"
         />
         <button
           type="submit"
           disabled={!input.trim()}
           aria-label="发送问题"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-teal text-paper transition-colors hover:bg-[#1d3d4c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:bg-ink/[0.08] disabled:text-ink-muted"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-teal text-paper transition-colors hover:bg-[#1d3d4c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/50 disabled:bg-ink/[0.07] disabled:text-ink-muted"
         >
           <ArrowUp className="h-4 w-4" strokeWidth={1.5} />
         </button>

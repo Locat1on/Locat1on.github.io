@@ -38,7 +38,7 @@ export function HubScreen({
           active
           paused={drawerOpen}
           compact
-          className="w-36"
+          className="w-44"
         />
         <p className="mt-8 font-display text-3xl tracking-wide text-ink">
           {config.commemorativeDate}

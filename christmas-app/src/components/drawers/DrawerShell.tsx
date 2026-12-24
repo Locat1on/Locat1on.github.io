@@ -52,7 +52,7 @@ export function DrawerShell({
           ) : null}
           <DrawerClose
             aria-label={`关闭${title}抽屉`}
-            className="absolute top-4 right-5 flex h-8 w-8 items-center justify-center rounded-[2px] text-ink-muted transition-colors hover:bg-paper/70 hover:text-ink focus-visible:bg-paper focus-visible:text-ink focus-visible:outline-none"
+            className="absolute top-4 right-5 flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-paper hover:text-ink focus-visible:bg-paper focus-visible:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/35"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </DrawerClose>

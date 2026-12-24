@@ -8,10 +8,11 @@ import type {
   MusicBoxStageProps,
 } from './musicBoxScene'
 import { createParallaxFallbackController } from './parallaxFallback'
+import { ChristmasTreeArtwork } from './ChristmasTreeArtwork'
 import { cn } from 'cn'
 
 /**
- * 音乐盒舞台（第 2 轮 SVG 线稿占位；第 3 轮通过 mode="model" / "parallax" 切换实现）。
+ * 音乐盒舞台：默认展示纸艺圣诞树音乐盒 SVG 插画，也可通过 mode="model" / "parallax" 切换三维实现。
  * 旋转完全交给 CSS 动画的 animation-play-state，暂停时无 rAF 消耗，保持动画相位连续。
  */
 export function MusicBoxStage({
@@ -72,8 +73,6 @@ export function MusicBoxStage({
   }, [paused])
 
   const spinning = active && !paused
-  const ringAnimationClass =
-    reducedMotion || !active ? undefined : 'animate-ring-rotate'
 
   return (
     <div
@@ -81,10 +80,10 @@ export function MusicBoxStage({
       data-stage-mode={shouldUseExternal && modelReady ? mode : 'placeholder'}
       data-active={active ? 'true' : 'false'}
       data-paused={paused ? 'true' : 'false'}
-      aria-label="微缩手办音乐盒舞台"
+      aria-label="圣诞树音乐盒舞台"
       className={cn(
         'relative mx-auto aspect-square select-none transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
-        compact ? 'w-28' : 'w-64 max-w-[72vw]',
+        compact ? 'w-40' : 'w-64 max-w-[72vw]',
         className,
       )}
     >
@@ -108,70 +107,14 @@ export function MusicBoxStage({
           viewBox="0 0 240 240"
           className="h-full w-full overflow-visible"
           role="img"
-          aria-label="浅霜底色圆盘托底与微缩手办占位线稿"
+          aria-label="纸艺圣诞树音乐盒插画"
         >
-          {/* 柔和浅霜/暖纸圆形底色托底，不画同心描边圆环 */}
-          <circle cx="120" cy="120" r="104" fill="var(--surface-frost)" opacity="0.38" />
-          <circle cx="120" cy="120" r="92" fill="var(--paper)" opacity="0.72" />
-          <ellipse cx="120" cy="182" rx="54" ry="9" fill="var(--accent-brass)" opacity="0.16" />
-
-          {/* 发条触发后缓慢自转的单段弧线指示 */}
-          <g
-            className={ringAnimationClass}
-            style={
-              !reducedMotion
-                ? {
-                    transformOrigin: '120px 120px',
-                    animationPlayState: spinning ? 'running' : 'paused',
-                  }
-                : undefined
-            }
-          >
-            <circle
-              cx="120"
-              cy="120"
-              r="90"
-              fill="none"
-              stroke="var(--accent-brass)"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeDasharray="145 420"
-              transform="rotate(-70 120 120)"
-              opacity={active ? 0.78 : 0.3}
-              style={{ transition: 'opacity 0.6s ease' }}
-            />
-          </g>
-
-          {/* 卡通手办占位轮廓：小皇冠、盘发头型、立领斗篷与长裙线条 */}
-          <g
-            fill="none"
-            stroke="var(--accent-teal)"
-            strokeWidth="1.05"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity={active ? 0.92 : 0.68}
-            style={{ transition: 'opacity 0.8s ease' }}
-          >
-            <path
-              d="M107 74 L104 62 L113 67 L120 57 L127 67 L136 62 L133 74 Z"
-              stroke="var(--accent-brass)"
-              strokeWidth="1.1"
-            />
-            <circle cx="120" cy="92" r="17" />
-            <path d="M103 88 C100 77 112 72 120 74 C128 72 140 77 137 88" />
-            <circle cx="137" cy="84" r="4.5" stroke="var(--accent-brass)" />
-            <path
-              d="M104 111 L98 123 L104 134 M136 111 L142 123 L136 134"
-              stroke="var(--accent-wax)"
-            />
-            <path d="M107 108 C102 124 94 152 88 178 Q120 186 152 178 C146 152 138 124 133 108" />
-            <path d="M110 109 Q120 118 130 109" stroke="var(--accent-frost)" />
-            <path
-              d="M101 124 C98 134 96 138 101 140 M139 124 C142 134 144 138 139 140"
-              stroke="var(--accent-frost)"
-              strokeWidth="0.85"
-            />
-          </g>
+          <ChristmasTreeArtwork
+            active={active}
+            spinning={spinning}
+            paused={paused}
+            reducedMotion={reducedMotion}
+          />
         </svg>
       )}
       {children}

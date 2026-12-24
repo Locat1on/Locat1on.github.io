@@ -31,6 +31,7 @@
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-surface-warm: var(--surface-warm);
   --color-rule: var(--rule);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
@@ -72,6 +73,7 @@
 :root {
   --paper: #F6F2EA;
   --surface: #EFEAE0;
+  --surface-warm: #EAE3D6;
   --rule: #DDD5C7;
   --ink: #23201C;
   --ink-muted: #6D665D;
@@ -129,7 +131,7 @@
 
 /* 唯一折角纸页：仅用于仪式短笺信纸本身，不在按钮、标签或气泡上复用 */
 .paper-letter {
-  --fold-size: 32px;
+  --fold-size: 26px;
   position: relative;
   background-color: transparent;
   background-image: conic-gradient(
@@ -209,11 +211,63 @@
   animation: act-fade-in 0.65s ease-out both;
 }
 
+@keyframes tree-snow-fall {
+  0% {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(175px);
+    opacity: 0;
+  }
+}
+
+@keyframes tree-twinkle {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes tree-star-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.animate-tree-snow {
+  animation: tree-snow-fall 11s linear infinite;
+}
+
+.animate-tree-twinkle {
+  animation: tree-twinkle 2.8s ease-in-out infinite;
+}
+
+.animate-tree-star {
+  animation: tree-star-pulse 3.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-paper-blur-in,
   .animate-act-enter,
   .animate-ring-rotate,
-  .animate-ring-rotate-paused {
+  .animate-ring-rotate-paused,
+  .animate-tree-snow,
+  .animate-tree-twinkle,
+  .animate-tree-star {
     animation: none !important;
   }
 }

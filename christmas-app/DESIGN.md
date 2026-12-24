@@ -11,12 +11,13 @@
 
 ## 2. 语义色彩变量
 
-以下变量定义于 `src/styles/index.css` 的 `:root`，并通过 Tailwind CSS v4 `@theme inline` 映射为原子类（如 `bg-paper`、`text-ink`、`text-ink-muted`、`border-rule`、`text-accent-teal`）。全站默认背景为 `#F6F2EA`（`--paper`），默认正文为 `#23201C`（`--ink`）。
+以下变量定义于 `src/styles/index.css` 的 `:root`，并通过 Tailwind CSS v4 `@theme inline` 映射为原子类（如 `bg-paper`、`bg-surface`、`bg-surface-warm`、`text-ink`、`text-ink-muted`、`text-accent-teal`）。全站默认背景为 `#F6F2EA`（`--paper`），默认正文为 `#23201C`（`--ink`）。
 
 | 变量 | 值 | 用途 |
 | --- | --- | --- |
-| `--paper` | `#F6F2EA` | 主背景，暖米白纸色 |
-| `--surface` | `#EFEAE0` | 次级表面色，抽屉与信笺 |
+| `--paper` | `#F6F2EA` | 主背景，暖米白纸色；抽屉内用于提问气泡与悬浮输入容器 |
+| `--surface` | `#EFEAE0` | 次级表面色，底部抽屉纸面 |
+| `--surface-warm` | `#EAE3D6` | 暖燕麦色控件填充（次级按钮、米纸底上的低对比实色块），对应暖纸设计系统的 oat/sand 层级 |
 | `--rule` | `#DDD5C7` | 极浅暖灰纸纹参考色（仅用于个别功能性底线或兼容默认变量，不作为常规卡片边框与分割线） |
 | `--ink` | `#23201C` | 主墨色，标题与正文 |
 | `--ink-muted` | `#6D665D` | 次级墨色，日期编号与辅助说明 |
@@ -25,6 +26,8 @@
 | `--surface-frost` | `#E1E8EC` | 浅霜底色，极小面积使用 |
 | `--accent-brass` | `#A89778` | 香槟淡金，呼应音乐盒底座与细线条 |
 | `--accent-wax` | `#7A2E52` | 低饱和度紫红/暗酒红参考值，呼应定稿手办斗篷与落款印章，仅作极小面积点缀 |
+
+圣诞树纸艺插画（`src/scene/ChristmasTreeArtwork.tsx`）内部另使用一组低饱和松绿纸层色（`#26493D`、`#305B4C`、`#3C6B5A`、`#4A7D68`）与暖木底座色（`#B9976B`、`#DCC6A2`），仅作用于该 SVG 插画本体，不作为界面容器或按钮底色；避免高饱和红绿撞色。
 
 ### 主题隔离（不可破坏）
 
@@ -54,12 +57,22 @@
 
 ### 去边框与层级组织原则（强制）
 
-1. **禁止静止四边框与分割线**：卡片、抽屉、弹窗、按钮、标签、提示条、列表项、图片容器与占位虚线框均不得默认添加 `border`、`border-t/b` 四边闭合框、`ring` 外框、`divide-y/divide-x` 或 `border-dashed` 装饰框；底部导航、抽屉头部、表单底部与清单行之间依靠留白与间距分隔。控件优先采用实色填充的药丸形（`rounded-full`）或正圆形，而非矩形方框。
-2. **层级靠块面与对齐**：信息分组优先使用左对齐、留白节奏、字号字重层级与低对比实色填充（如 `bg-surface`、`bg-paper`、`bg-ink/[0.05]`），而不是给每组内容画框。
-3. **底线例外**：仅允许在真正的文本输入区域保留极细的单侧底边线（如 `border-b border-border/40`）作为输入提示，并在 `focus-within` 时加深至主题点缀色；不得扩展为多边框输入框。
-4. **浮层柔和环境影**：只有悬浮提示（`Toaster`）、模态口令弹窗等真正浮于内容之上的元素可使用低透明、大扩散半径的环境阴影与实色底面区分层级；普通卡片与抽屉保持扁平无阴影。
-5. **造型母题「圆与纸页」与装饰克制**：全站造型呼应音乐盒圆盘与蜡封圆章——主按钮与预设标签用实色药丸形（`rounded-full`），愿望勾选框与问答发送键用正圆，对话气泡用柔和的不对称大圆角（`rounded-2xl`），抽屉顶部用柔和纸页弧度（约 `20px`）。折角纸页（`.paper-letter`）**仅允许用于仪式短笺信纸这一处装饰重点**，严禁把折角、切角或同类剪纸装饰复制到按钮、标签、气泡、列表或照片上。`MusicBoxStage` 占位态以柔和浅霜/暖纸圆形实色底面托底，仅保留单段旋转弧线作为动效指示。时间轴等照片位在无图或加载失败时不画大面积灰底占位框，仅保留一行小字注记。
-6. **键盘可达性不妥协**：去除静止边框不等于去除焦点反馈。按钮、输入框、开关与滑块必须保留清晰的 `focus-visible` 状态（柔和底色变化、底线加深或克制的焦点外晕 `focus-visible:ring-2`），严禁裸用无替代样式的 `outline-none`。滑块滑轨/滑块与开关轨道等功能性控件自身的轮廓线属于控件本体，予以保留。
+1. **禁止静止四边框与分割线**：卡片、抽屉、弹窗、按钮、标签、提示条、列表项、图片容器与占位虚线框均不得默认添加 `border`、`border-t/b` 四边闭合框、`ring` 外框、`divide-y/divide-x` 或 `border-dashed` 装饰框；底部导航、抽屉头部、表单底部与清单行之间依靠留白与间距分隔。控件采用柔和圆角的实色块面（文字按钮 `rounded-[10px]`）或正圆形纯图标按钮（`rounded-full`），避免尖锐直角方框，也**不再满铺药丸胶囊**。
+2. **层级靠纸面阶梯与对齐**：信息分组与控件层级依靠三级纸色阶梯（`--paper` 画布 → `--surface` 抽屉纸面 → `--surface-warm` 燕麦色控件填充）配合左对齐、留白节奏与字号字重层级，而不是给每组内容画框。纸面越深一级代表越靠近交互控件，不使用冷灰或偏蓝的盒底充当常规容器。
+3. **输入区与一体化输入容器**：独立文本输入可保留极细单侧底边线（如 `border-b border-border/40`）并在 `focus-within` 时加深至主题点缀色；问答抽屉内的输入采用一体化悬浮容器（见第 7 条），内部输入框透明无底，不为输入框单独再套一层胶囊框。
+4. **浮层柔和环境影**：只有悬浮提示（`Toaster`）、模态口令弹窗，以及浮于滚动问答内容之上的问答输入组合容器可使用低透明、大扩散半径的环境阴影与实色底面区分层级；主按钮、普通卡片、次级按钮与抽屉保持扁平无彩色投影。
+5. **造型母题「纸面层级与圆角阶」与装饰克制**：
+   - 文字主/次按钮统一 `rounded-[10px]`（参考 Claude 暖纸体系的 `md`/`lg` 控件圆角，扁平实色填充、悬停仅改底色），吹气与点击兜底按钮保持同等尺寸与填充权重。
+   - `rounded-full` 正圆仅用于纯图标按钮（抽屉关闭键、问答发送键）、开关轨道与愿望勾选圆点；不作为文字按钮或预设问题标签的默认外形。
+   - 提问气泡用均匀 `rounded-2xl`（不做单侧缺角的小尾巴造型）；问答输入组合容器用 `rounded-[20px]`，呼应底部抽屉顶部的 `20px` 纸页弧度。
+   - 折角纸页（`.paper-letter`）**仅允许用于仪式短笺信纸这一处装饰重点**，严禁把折角、切角或同类剪纸装饰复制到按钮、标签、气泡、列表或照片上。
+   - `MusicBoxStage` 默认态为纸艺圣诞树音乐盒 SVG 插画（四层剪纸松枝、树顶黄铜星、暖金灯串与少量彩球、树下纸礼物盒、带发条钥匙的木纹圆柱底座、三层实色纸圆盘托底与罩内飘雪），不画同心描边圆环；发条触发后仅保留单段黄铜弧线自转与灯光明灭。所有动效均为 CSS 动画并受 `animation-play-state` 与 `prefers-reduced-motion` 控制。时间轴等照片位在无图或加载失败时不画大面积灰底占位框，仅保留一行小字注记。
+6. **键盘可达性不妥协**：去除静止边框不等于去除焦点反馈。按钮、输入框、开关与滑块必须保留清晰的 `focus-visible` 状态（柔和底色变化、底线加深或克制的焦点外晕 `focus-visible:ring-2`），严禁裸用无替代样式的 `outline-none`；一体化输入容器内的输入框由外层容器的 `focus-within:ring-2` 统一提供焦点外晕。滑块滑轨/滑块与开关轨道等功能性控件自身的轮廓线属于控件本体，予以保留。
+7. **AI 组件生态模式的取舍（只借结构与比例，不引运行时依赖）**：
+   - 问答消息参考 **AI Elements `Message`** 的非对称结构：提问为 `ml-auto max-w-[85%] rounded-2xl bg-paper` 的暖纸短气泡，回答直接以衬线正文排版在抽屉纸面上（`font-serif text-[15px] leading-8`），**不给回答加气泡底色盒**，让对话读起来像书页批注而非双栏聊天气泡框。
+   - 预设问题参考 **prompt-kit `PromptSuggestion` 的非胶囊列表态**：左对齐纵向文字行、静止态无底色、悬停/聚焦才浮现 `bg-paper` 柔和底块，配 `strokeWidth={1.5}` 的细箭头图标，不用一排排胶囊标签。
+   - 输入区参考 **prompt-kit / AI Elements `PromptInput`**：外层 `<form>` 作为一个整体纸面容器（`rounded-[20px] bg-paper` + 柔和环境影）包裹透明输入框与正圆发送键。
+   - 经查证 `@looseleaf/paper`、`@looseleaf/prompt-input`、`@looseleaf/seal` 均依赖其手绘 ink 线条引擎、`--ll-*` 令牌与全局主题，与安静纸画册气质不符，**不整件安装**；AI Elements、prompt-kit、assistant-ui 依赖流式 LLM 后端或额外 npm 包（如 `motion`、`streamdown`、`ai`），本工程问答为纯前端本地匹配，因此只借鉴其已验证的排版与容器结构，不新增依赖。
 
 ## 5. 三维模型布光与材质规范（供后续阶段参考）
 
@@ -71,13 +84,14 @@
 ## 6. 移动端专项约束
 
 - **软键盘遮挡**：记忆问答抽屉后续需专项真机测试并适配手机端软键盘弹出遮挡问题。当前 `src/components/ui/drawer.tsx`（shadcn `base-nova` 生成）底层为 `@base-ui/react/drawer`，默认**未接入** `Drawer.VirtualKeyboardProvider`（该导出在 `@base-ui/react` 中已存在）；接入时必须验证输入框不被键盘遮挡、列表可滚动、关闭抽屉后视口高度恢复。
-- **吹气检测兜底**：吹气检测（麦克风）必须保留**同等权重的点击兜底**入口（不允许只藏在小字里），并兼容微信等内置浏览器的限制（权限拒绝、无 `getUserMedia` 或音频会话被抢占时不报错、不阻塞主流程，提示语读取 `siteConfig.json` 的 `compatibilityNotice`）。
+- **吹气检测兜底**：吹气检测（麦克风）必须保留**同等权重的点击兜底**入口（不允许只藏在小字里），当前采用本地引入的 React Bits `HoldButton`（`src/components/ui/hold-button.tsx`）：与麦克风按钮同为 `h-12`（48px）、同宽 `flex-1`、同底色 `bg-surface-warm`（`#EAE3D6`）与 `rounded-[10px]`；轻点立即点亮、按住约 0.8 秒随深孔雀蓝填充点亮，键盘 Enter/Space 亦可触发，保留 `focus-visible` 外晕。兼容微信等内置浏览器的限制（权限拒绝、无 `getUserMedia` 或音频会话被抢占时不报错、不阻塞主流程，提示语读取 `siteConfig.json` 的 `compatibilityNotice`）。
 
 ## 7. shadcn/ui（Base UI 版）与开源组件生态
 
 - 当前 `components.json`：`style: "base-nova"`（`base: base`），全局样式入口 `src/styles/index.css`，图标库 `lucide`。
 - 抽屉底层必须继续使用 **`@base-ui/react/drawer`**（已安装 `@base-ui/react`），**严禁安装或改用已停止维护的 `Vaul`**。
-- 抽屉、信笺、卡片优先用 `bg-surface`、`bg-paper`、`text-ink` 与留白重写默认外观，去掉默认 `border` 分割线、四边描边与厚重圆角阴影，并保留克制的 `focus-visible` 反馈。
+- 抽屉、信笺、卡片优先用 `bg-surface`、`bg-paper`、`bg-surface-warm`、`text-ink` 与留白重写默认外观，去掉默认 `border` 分割线、四边描边与厚重圆角阴影，并保留克制的 `focus-visible` 反馈。
+- **React Bits 组件的引入方式**：按需将源码从官方 registry（`https://reactbits.dev/r/<Name>-TS-TW`）复制进 `src/components/ui/` 并适配纸感配色与中文无障碍文案，不整库安装。当前已引入两个零 npm 依赖组件（MIT + Commons Clause）：`click-spark.tsx`（`shape="star"`，香槟金/暖金双色星点，包裹仪式页，点亮瞬间从树顶星位置迸发一次）与 `hold-button.tsx`（已去除自带 inset 描边阴影与英文提示，`--hb-shadow: none`）。后续若引入依赖 `motion` 的组件，须先确认再安装依赖；`@hugeicons/*` 图标依赖一律改写为现有 `lucide-react`（`strokeWidth={1.5}`）。
 
 ### 已配置的注册表命名空间（本轮仅配置，不批量安装业务组件）
 
@@ -98,3 +112,4 @@
 
 - 触发口令集中维护在 `src/data/siteConfig.json` 的 `passphrases` 数组（初始为 `["1225", "/christmas"]`，校验时大小写不敏感），修改口令只改这一处数据源。
 - 文案与内容数据均放在 `src/data/*.json`，通过 `src/services/dataService.ts` 异步读取；本地匹配问答逻辑在 `src/services/qaMatcher.ts`，纯前端运行，不上传任何输入内容。
+- **零写信负担的仪式短笺**：`siteConfig.json` 的 `letterParagraphs` 预置为**一句现成的非隐私圣诞祝福**（页面拥有者无需撰写长信，想个性化时只需替换这一条字符串），`handwrittenTargets` 保持数组首项画圈、次项画线的对应关系（当前 `["圣诞快乐", "暖光"]`）。流程简化为「吹气/点击点亮圣诞树 → 直接展开两三行折角祝福笺并展示 `翻阅画册` 按钮」，不再设置“展开短笺”中间页或三段式长信页。

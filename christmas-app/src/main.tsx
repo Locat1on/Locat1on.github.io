@@ -17,7 +17,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           background: '#EFEAE0',
           color: '#23201C',
           border: 'none',
-          borderRadius: '4px',
+          borderRadius: '10px',
           boxShadow: '0 12px 32px -12px rgba(35, 32, 28, 0.2)',
           padding: '10px 16px',
           fontSize: '13px',
