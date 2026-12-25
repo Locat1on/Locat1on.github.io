@@ -262,6 +262,41 @@
   animation: doll-sway 5.4s ease-in-out infinite;
 }
 
+@keyframes stage-snow-fall {
+  0% {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(235px);
+    opacity: 0;
+  }
+}
+
+@keyframes key-rock {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+.animate-stage-snow {
+  animation: stage-snow-fall 12s linear infinite;
+}
+
+.animate-key-rock {
+  animation: key-rock 3.6s ease-in-out infinite;
+}
+
 .animate-tree-snow {
   animation: tree-snow-fall 11s linear infinite;
 }
@@ -282,7 +317,9 @@
   .animate-tree-snow,
   .animate-tree-twinkle,
   .animate-tree-star,
-  .animate-doll-sway {
+  .animate-doll-sway,
+  .animate-stage-snow,
+  .animate-key-rock {
     animation: none !important;
   }
 }

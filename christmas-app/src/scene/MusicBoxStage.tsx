@@ -81,10 +81,10 @@ export function MusicBoxStage({
       data-stage-mode={shouldUseExternal && modelReady ? mode : 'placeholder'}
       data-active={active ? 'true' : 'false'}
       data-paused={paused ? 'true' : 'false'}
-      aria-label="圣诞树音乐盒舞台"
+      aria-label="艾莎加冕礼服女孩与圣诞树音乐盒舞台"
       className={cn(
         'relative mx-auto aspect-square select-none transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
-        compact ? 'w-40' : 'w-64 max-w-[72vw]',
+        compact ? 'w-56 max-w-[80vw]' : 'w-full max-w-[340px]',
         className,
       )}
     >
@@ -105,10 +105,10 @@ export function MusicBoxStage({
 
       {!shouldUseExternal && (
         <svg
-          viewBox="0 0 240 240"
+          viewBox="0 0 360 360"
           className="h-full w-full overflow-visible"
           role="img"
-          aria-label="圣诞树与艾莎礼服女孩音乐盒插画"
+          aria-label="艾莎加冕礼服女孩与纸艺圣诞树音乐盒插画"
         >
           <ChristmasTreeArtwork
             active={active}

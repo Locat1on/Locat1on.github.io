@@ -62,8 +62,7 @@ export function WishTreeDrawer({
         <div className="flex flex-col items-center">
           <MusicBoxStage
             active
-            compact
-            className="w-40"
+            className="w-56"
             wishColors={wishes.map((wish) => wishOrnamentColor(wish.colorIndex))}
           />
           <p className="mt-2 text-xs text-ink-muted">

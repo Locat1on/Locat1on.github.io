@@ -78,8 +78,8 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
       const wr = wrap.getBoundingClientRect()
       const sr = stage.getBoundingClientRect()
       sparkRef.current?.spark(
-        sr.left - wr.left + sr.width / 2,
-        sr.top - wr.top + sr.height * 0.17,
+        sr.left - wr.left + sr.width * 0.67,
+        sr.top - wr.top + sr.height * 0.28,
       )
     }, 140)
   }, [stopListening])
@@ -120,7 +120,7 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
   }, [stopListening])
 
   return (
-    <section className="min-h-dvh bg-paper px-6 pt-8 pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+    <section className="min-h-dvh bg-paper px-6 pt-6 pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
       <div ref={wrapperRef} className="mx-auto max-w-md">
         <ClickSpark
           ref={sparkRef}
@@ -139,15 +139,14 @@ export function RitualScreen({ config, onEnterHub }: RitualScreenProps) {
           <div ref={stageRef} className="transition-transform duration-700">
             <MusicBoxStage
               active={lit}
-              compact={lit}
-              className={lit ? 'mt-0 w-44' : 'mt-2 w-64'}
+              className={lit ? 'mt-1 w-[min(80vw,300px)]' : 'mt-2 w-[min(86vw,336px)]'}
             />
           </div>
 
           {!lit ? (
-            <div className="mt-10 text-left">
+            <div className="mt-8 text-left">
               <p className="text-left font-serif text-lg text-ink">
-                轻吹一口气，或点亮这棵圣诞树。
+                轻吹一口气，为她点亮这座舞台。
               </p>
               <div className="mt-6 flex gap-3">
                 <button

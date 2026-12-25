@@ -35,18 +35,17 @@ export function HubScreen({
     <section className="relative min-h-dvh overflow-hidden bg-paper">
       <SnowBackdrop paused={drawerOpen} />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-center">
+      <div className="relative z-10 mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-center">
         <MusicBoxStage
           active
           paused={drawerOpen}
-          compact
-          className="w-48"
+          className="w-[min(86vw,336px)]"
           wishColors={wishColors}
         />
-        <p className="mt-8 font-display text-3xl tracking-wide text-ink">
+        <p className="mt-6 font-display text-3xl tracking-wide text-ink">
           {config.commemorativeDate}
         </p>
-        <p className="mt-3 max-w-[24em] font-serif text-sm leading-7 text-ink-muted">
+        <p className="mt-2.5 max-w-[24em] font-serif text-sm leading-7 text-ink-muted">
           {config.subtitle}
         </p>
         {wishColors.length > 0 ? (
