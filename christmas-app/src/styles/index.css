@@ -248,6 +248,20 @@
   }
 }
 
+@keyframes doll-sway {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+.animate-doll-sway {
+  animation: doll-sway 5.4s ease-in-out infinite;
+}
+
 .animate-tree-snow {
   animation: tree-snow-fall 11s linear infinite;
 }
@@ -267,7 +281,8 @@
   .animate-ring-rotate-paused,
   .animate-tree-snow,
   .animate-tree-twinkle,
-  .animate-tree-star {
+  .animate-tree-star,
+  .animate-doll-sway {
     animation: none !important;
   }
 }

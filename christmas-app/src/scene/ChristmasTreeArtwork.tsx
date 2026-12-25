@@ -1,3 +1,5 @@
+import dollFigureUrl from '../assets/elsa-figure-d2.webp'
+
 interface ChristmasTreeArtworkProps {
   active: boolean
   spinning: boolean
@@ -185,6 +187,7 @@ export function ChristmasTreeArtwork({
       <ellipse cx="120" cy="186" rx="68" ry="12" fill="#DCC6A2" />
       <ellipse cx="120" cy="185" rx="61" ry="9.8" fill="#F7F1E5" />
 
+      <g transform="translate(52 38) scale(0.8)">
       {/* 树干与四层剪纸松枝（背面深色错位纸层形成纸雕厚度） */}
       <rect x="114" y="164" width="12" height="20" rx="2.5" fill="#8C6B4A" />
       <g fill={DIM_TIERS[0]} transform="translate(2.5 3)">
@@ -288,7 +291,7 @@ export function ChristmasTreeArtwork({
       </g>
 
       {/* 树下三份哑光纸礼物 */}
-      <g transform="translate(64 166)">
+      <g transform="translate(73 171)">
         <rect x="0" y="3" width="24" height="16" rx="2" fill="#EDE2CC" />
         <rect x="-1.2" y="0" width="26.4" height="4.6" rx="1.4" fill="#E2D2B6" />
         <rect x="10.2" y="0" width="3.6" height="19" fill="#7A2E52" opacity="0.88" />
@@ -305,6 +308,31 @@ export function ChristmasTreeArtwork({
         <rect x="0" y="2" width="15" height="11" rx="1.5" fill="#CBB48C" />
         <rect x="6" y="2" width="2.6" height="11" fill="#FBF8F1" />
         <rect x="0" y="5" width="15" height="2" fill="#FBF8F1" />
+      </g>
+      </g>
+
+      {/* 艾莎加冕礼服 2D 角色立绘：站在发条木座左侧，裙摆落在转盘平面 */}
+      <ellipse cx="84" cy="186" rx="18" ry="3" fill="#8C6B4A" opacity="0.16" />
+      <g
+        className={spinning && !reducedMotion ? 'animate-doll-sway' : undefined}
+        style={{
+          transformOrigin: '84px 186px',
+          animationPlayState: twinkleState,
+        }}
+      >
+        <image
+          href={dollFigureUrl}
+          x={56.9}
+          y={82}
+          width={54.2}
+          height={104}
+          preserveAspectRatio="xMidYMax meet"
+          opacity={active ? 1 : 0.92}
+          style={{
+            filter: active ? 'saturate(1) brightness(1)' : 'saturate(0.72) brightness(0.97)',
+            transition: 'filter 1s ease, opacity 1s ease',
+          }}
+        />
       </g>
     </>
   )

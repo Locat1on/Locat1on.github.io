@@ -108,7 +108,7 @@ export function MusicBoxStage({
           viewBox="0 0 240 240"
           className="h-full w-full overflow-visible"
           role="img"
-          aria-label="纸艺圣诞树音乐盒插画"
+          aria-label="圣诞树与艾莎礼服女孩音乐盒插画"
         >
           <ChristmasTreeArtwork
             active={active}
