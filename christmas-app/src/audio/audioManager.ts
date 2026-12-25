@@ -32,6 +32,9 @@ class AudioManager {
   private chimeGain: GainNode | null = null
   private windGain: GainNode | null = null
   private fireGain: GainNode | null = null
+  private showFxGain: GainNode | null = null
+  private musicDuck = 1
+  private windDuck = 1
 
   private schedulerTimer: number | null = null
   private nextNoteTime = 0
@@ -85,9 +88,86 @@ class AudioManager {
     }
   }
 
-  /** 点亮音乐盒时开启八音盒与环境音（保留用户已调好的各轨音量） */
+  /** 点亮音乐盒时按用户当前声音偏好恢复八音盒与环境音（保留音量与静音选择） */
   enableFromRitual(): void {
-    this.setEnabled(true)
+    this.unlock()
+    this.applyMixLevels()
+    if (this.prefs.enabled && !document.hidden) {
+      this.startScheduler()
+    }
+  }
+
+  /** 拆礼盒阶段：只开雪风/壁炉环境音，八音盒旋律保持静音直到点灯时间轴推起 */
+  unlockAmbience(): void {
+    this.musicDuck = 0
+    this.unlock()
+    this.applyMixLevels(0.2)
+    if (this.prefs.enabled && !document.hidden) {
+      this.startScheduler()
+    }
+  }
+
+  setMusicDuck(value: number): void {
+    this.musicDuck = Math.min(1, Math.max(0, value))
+    this.applyMixLevels(0.14)
+  }
+
+  setWindDuck(value: number): void {
+    this.windDuck = Math.min(1, Math.max(0, value))
+    this.applyMixLevels(0.14)
+  }
+
+  resetShowMix(): void {
+    this.musicDuck = 1
+    this.windDuck = 1
+    this.applyMixLevels(0.2)
+  }
+
+  get isMusicPlaying(): boolean {
+    return this.schedulerTimer !== null
+  }
+
+  /** 星星亮起时的清亮泛音簇，经过主静音控制 */
+  playStarChime(): void {
+    if (!this.prefs.enabled || document.hidden) return
+    const ctx = this.unlock()
+    if (!ctx || !this.showFxGain) return
+    const now = ctx.currentTime + 0.01
+    const notes: Array<[number, number, number, number]> = [
+      [1046.5, 0, 0.2, 2.6],
+      [1318.5, 0.07, 0.18, 2.4],
+      [1568.0, 0.15, 0.17, 2.8],
+      [2093.0, 0.24, 0.13, 3.0],
+      [2637.0, 0.33, 0.08, 2.2],
+    ]
+    for (const [freq, offset, peak, decay] of notes) {
+      this.playTine(this.showFxGain, freq, now + offset, peak, decay)
+    }
+  }
+
+  /** 发条回转的轻机械棘轮声 */
+  playKeyRatchet(): void {
+    if (!this.prefs.enabled || document.hidden) return
+    const ctx = this.unlock()
+    if (!ctx || !this.showFxGain || !this.noiseBuffer) return
+    const now = ctx.currentTime + 0.01
+    for (let i = 0; i < 7; i++) {
+      const time = now + i * 0.068
+      const source = ctx.createBufferSource()
+      source.buffer = this.noiseBuffer
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'bandpass'
+      filter.frequency.value = 2300 + (i % 2) * 500
+      filter.Q.value = 3
+      const env = ctx.createGain()
+      env.gain.setValueAtTime(0.0001, time)
+      env.gain.linearRampToValueAtTime(0.32, time + 0.003)
+      env.gain.exponentialRampToValueAtTime(0.0001, time + 0.035)
+      source.connect(filter)
+      filter.connect(env)
+      env.connect(this.showFxGain)
+      source.start(time, (i * 0.13) % 1, 0.06)
+    }
   }
 
   getMelodyId(): string {
@@ -203,6 +283,11 @@ class AudioManager {
     chimeGain.connect(chimeFilter)
     chimeFilter.connect(ctx.destination)
 
+    const showFxGain = ctx.createGain()
+    showFxGain.gain.value = 0.9
+    showFxGain.connect(master)
+    this.showFxGain = showFxGain
+
     this.masterGain = master
     this.musicBoxGain = musicBoxGain
     this.chimeGain = chimeGain
@@ -212,7 +297,7 @@ class AudioManager {
 
     this.startWindLayer(ctx)
     this.startFireplaceBed(ctx)
-    this.applyMixLevels(true)
+    this.applyMixLevels(0.001)
     return ctx
   }
 
@@ -278,18 +363,18 @@ class AudioManager {
     source.start()
   }
 
-  private applyMixLevels(immediate = false) {
+  private applyMixLevels(timeConstantOverride?: number) {
     const ctx = this.ctx
     if (!ctx || !this.masterGain || !this.musicBoxGain || !this.windGain || !this.fireGain) {
       return
     }
     const now = ctx.currentTime
-    const timeConstant = immediate ? 0.001 : 0.25
+    const timeConstant = timeConstantOverride ?? 0.25
     const enabled = this.prefs.enabled && !document.hidden
 
     this.masterGain.gain.setTargetAtTime(enabled ? 0.85 : 0, now, timeConstant)
-    this.musicBoxGain.gain.setTargetAtTime(this.prefs.musicBoxVolume * 0.55, now, timeConstant)
-    this.windGain.gain.setTargetAtTime(this.prefs.snowWindVolume * 0.2, now, timeConstant)
+    this.musicBoxGain.gain.setTargetAtTime(this.prefs.musicBoxVolume * 0.55 * this.musicDuck, now, timeConstant)
+    this.windGain.gain.setTargetAtTime(this.prefs.snowWindVolume * 0.2 * this.windDuck, now, timeConstant)
     this.fireGain.gain.setTargetAtTime(this.prefs.fireplaceVolume * 0.22, now, timeConstant)
   }
 

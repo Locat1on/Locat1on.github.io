@@ -20,13 +20,12 @@ interface DrawerShellProps {
   children: ReactNode
 }
 
-/** 统一纸感底部抽屉外壳：#EFEAE0 表面、1px --rule 细线、弱化圆角与阴影 */
 export function DrawerShell({
   open,
   onOpenChange,
   title,
   description,
-  maxHeight = '82dvh',
+  maxHeight = '78dvh',
   keyboardAware = false,
   children,
 }: DrawerShellProps) {
@@ -34,25 +33,28 @@ export function DrawerShell({
     <Drawer open={open} onOpenChange={onOpenChange}>
       {keyboardAware ? <DrawerPrimitive.VirtualKeyboardProvider /> : null}
       <DrawerContent
-        className="bg-surface text-ink shadow-none sm:mx-auto sm:max-w-lg pb-[var(--drawer-keyboard-inset,0px)] transition-[transform,height,padding-bottom] duration-450"
+        className="border-t border-[#E5C58D]/35 bg-night text-snow-text shadow-none sm:mx-auto sm:max-w-lg pb-[var(--drawer-keyboard-inset,0px)] transition-[transform,height,padding-bottom] duration-450"
         style={
           {
+            backgroundColor: '#101D38',
+            color: '#F3F7FA',
             '--drawer-content-max-height': maxHeight,
+            '--drawer-bleed-background': '#101D38',
           } as CSSProperties
         }
       >
-        <DrawerHeader className="relative shrink-0 px-6 pt-5 pb-2 text-left">
-          <DrawerTitle className="font-serif text-lg font-semibold text-ink text-left">
+        <DrawerHeader className="relative shrink-0 border-b border-[#E5C58D]/14 px-6 pt-5 pb-3 text-left">
+          <DrawerTitle className="font-hand text-2xl text-[#E5C58D] text-left">
             {title}
           </DrawerTitle>
           {description ? (
-            <DrawerDescription className="mt-1 text-xs leading-relaxed text-ink-muted text-left">
+            <DrawerDescription className="mt-1 text-xs leading-relaxed text-[#B9CBE0] text-left">
               {description}
             </DrawerDescription>
           ) : null}
           <DrawerClose
             aria-label={`关闭${title}抽屉`}
-            className="absolute top-4 right-5 flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-paper hover:text-ink focus-visible:bg-paper focus-visible:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/35"
+            className="absolute top-4 right-5 flex h-11 w-11 items-center justify-center rounded-full text-[#E5C58D] transition-colors hover:bg-[#1A3358] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C58D]"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </DrawerClose>

@@ -1,13 +1,13 @@
+import { useEffect } from 'react'
 import { Slider } from '@base-ui/react/slider'
-import { Switch } from '@base-ui/react/switch'
+import { Volume2, VolumeX, X } from 'lucide-react'
 import type { AudioPreferences } from '@/data/types'
 import { audioManager } from '@/audio/audioManager'
 import type { AudioTrackKey } from '@/audio/audioManager'
-import { DrawerShell } from './DrawerShell'
 
-interface SoundDrawerProps {
+interface SoundPopoverProps {
   open: boolean
-  onOpenChange: (open: boolean) => void
+  onClose: () => void
   preferences: AudioPreferences
 }
 
@@ -17,77 +17,86 @@ const TRACKS: Array<{ key: AudioTrackKey; label: string }> = [
   { key: 'fireplaceVolume', label: '壁炉' },
 ]
 
-export function SoundDrawer({
-  open,
-  onOpenChange,
-  preferences,
-}: SoundDrawerProps) {
-  return (
-    <DrawerShell
-      open={open}
-      onOpenChange={onOpenChange}
-      title="声音"
-      description="八音盒与冬夜环境声实时合成，偏好会自动保存在本机。"
-      maxHeight="56dvh"
-    >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <div className="flex items-center justify-between pb-2">
-          <div className="text-left">
-            <p className="text-sm text-ink">总开关</p>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              {preferences.enabled ? '正在播放合成声景' : '当前静音'}
-            </p>
-          </div>
-          <Switch.Root
-            checked={preferences.enabled}
-            onCheckedChange={(checked) => {
-              audioManager.unlock()
-              audioManager.setEnabled(checked)
-            }}
-            aria-label="声音总开关"
-            className="relative flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-ink-muted/50 bg-paper transition-colors data-[checked]:border-accent-teal data-[checked]:bg-accent-teal"
-          >
-            <Switch.Thumb className="block h-4.5 w-4.5 translate-x-0.5 rounded-full bg-ink-muted transition-transform data-[checked]:translate-x-[22px] data-[checked]:bg-paper" />
-          </Switch.Root>
-        </div>
+export function SoundPopover({ open, onClose, preferences }: SoundPopoverProps) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
 
-        <div className="mt-6 space-y-5">
-          {TRACKS.map((track) => {
-            const value = Math.round(preferences[track.key] * 100)
-            return (
-              <div key={track.key} className="flex items-center gap-4">
-                <label className="w-12 shrink-0 text-left text-xs text-ink">
-                  {track.label}
-                </label>
-                <Slider.Root
-                  value={value}
-                  min={0}
-                  max={100}
-                  step={1}
-                  onValueChange={(next) =>
-                    audioManager.setTrackVolume(track.key, next)
-                  }
-                  aria-label={`${track.label}音量`}
-                  className="min-w-0 flex-1"
-                >
-                  <Slider.Control className="relative flex w-full items-center py-2.5">
-                    <Slider.Track className="relative h-px w-full bg-ink-muted/35">
-                      <Slider.Indicator className="absolute h-px bg-accent-teal" />
-                      <Slider.Thumb
-                        aria-label={`${track.label}音量`}
-                        className="block h-3.5 w-3.5 cursor-pointer rounded-full border border-accent-teal bg-paper focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-frost"
-                      />
-                    </Slider.Track>
-                  </Slider.Control>
-                </Slider.Root>
-                <span className="font-display w-8 shrink-0 text-right text-base text-ink-muted tabular-nums">
-                  {value}
-                </span>
-              </div>
-            )
-          })}
-        </div>
+  if (!open) return null
+
+  return (
+    <div
+      role="dialog"
+      aria-label="声音调节"
+      style={{ top: 'calc(max(10px, env(safe-area-inset-top)) + 50px)', right: 'max(12px, env(safe-area-inset-right))' }}
+      className="fixed z-40 w-[236px] rounded-2xl border border-[#E5C58D]/40 bg-[#101D38] p-4 shadow-[0_18px_40px_-12px_rgba(3,9,22,0.8)]"
+    >
+      <div className="flex items-center justify-between">
+        <p className="font-serif text-sm text-[#E5C58D]">声音</p>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="收起声音面板"
+          className="flex h-11 w-11 -mr-2 -mt-2 items-center justify-center rounded-full text-[#E5C58D] hover:bg-[#1A3358] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C58D]"
+        >
+          <X className="h-4 w-4" strokeWidth={1.5} />
+        </button>
       </div>
-    </DrawerShell>
+
+      <div className="mt-2 space-y-3.5">
+        {TRACKS.map((track) => {
+          const value = Math.round(preferences[track.key] * 100)
+          return (
+            <div key={track.key} className="flex min-h-[36px] items-center gap-3">
+              <label className="w-11 shrink-0 text-left text-xs text-[#F3F7FA]">{track.label}</label>
+              <Slider.Root
+                value={value}
+                min={0}
+                max={100}
+                step={1}
+                onValueChange={(next) => {
+                  audioManager.unlock()
+                  audioManager.setTrackVolume(track.key, next)
+                }}
+                aria-label={`${track.label}音量`}
+                className="min-w-0 flex-1"
+              >
+                <Slider.Control className="relative flex min-h-[44px] w-full items-center">
+                  <Slider.Track className="relative h-1.5 w-full rounded-full bg-[#1A3358]">
+                    <Slider.Indicator className="absolute h-1.5 rounded-full bg-[#E5C58D]" />
+                    <Slider.Thumb
+                      aria-label={`${track.label}音量滑块`}
+                      className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full focus:outline-none"
+                    >
+                      <span className="block h-4 w-4 rounded-full bg-[#E5C58D] ring-2 ring-[#101D38]" />
+                    </Slider.Thumb>
+                  </Slider.Track>
+                </Slider.Control>
+              </Slider.Root>
+              <span className="font-display w-7 shrink-0 text-right text-sm text-[#B9CBE0] tabular-nums">
+                {value}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          audioManager.unlock()
+          audioManager.setEnabled(!preferences.enabled)
+        }}
+        className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#E5C58D]/35 bg-[#162B4F] text-xs text-[#E5C58D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C58D]"
+      >
+        {preferences.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        {preferences.enabled ? '一键静音' : '取消静音'}
+      </button>
+    </div>
   )
 }

@@ -50,6 +50,8 @@ export interface BlowDetectorHandlers {
   onBlow: () => void
   onError: (reason: BlowFailureReason) => void
   onListeningChange?: (listening: boolean) => void
+  /** 0~1 的气流强度，用于树根微光的明暗与大小反馈 */
+  onLevel?: (level: number) => void
 }
 
 function classifyError(error: unknown): BlowFailureReason {
@@ -78,14 +80,16 @@ export class BlowDetector {
   private active = false
   private startToken = 0
   private onListeningChange?: (listening: boolean) => void
+  private onLevel?: (level: number) => void
 
   get isListening(): boolean {
     return this.active
   }
 
-  async start(handlers: BlowDetectorHandlers): Promise<void> {
+  async start(handlers: BlowDetectorHandlers, options?: { warmupMs?: number }): Promise<void> {
     this.stop()
     this.onListeningChange = handlers.onListeningChange
+    this.onLevel = handlers.onLevel
     const token = ++this.startToken
 
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
@@ -153,13 +157,21 @@ export class BlowDetector {
       const startBin = Math.max(0, Math.floor((BLOW_CONFIG.lowFreqHz / nyquist) * bins.length))
       const endBin = Math.min(bins.length - 1, Math.ceil((BLOW_CONFIG.highFreqHz / nyquist) * bins.length))
 
+      const startedAtMs = performance.now()
+      const warmupMs = options?.warmupMs ?? 650
       this.timer = window.setInterval(() => {
         if (!this.active || !this.analyser) return
+        const nowMs = performance.now()
         this.analyser.getByteFrequencyData(bins)
         let sum = 0
         for (let i = startBin; i <= endBin; i++) sum += bins[i]
         const avg = endBin >= startBin ? sum / (endBin - startBin + 1) / 255 : 0
-        if (this.tracker.update(avg, performance.now())) {
+        if (nowMs - startedAtMs < warmupMs) {
+          this.tracker.reset()
+          return
+        }
+        this.onLevel?.(Math.min(1, avg / 0.6))
+        if (this.tracker.update(avg, nowMs)) {
           this.stop()
           handlers.onBlow()
         }
@@ -211,6 +223,9 @@ export class BlowDetector {
     this.tracker.reset()
     const wasActive = this.active
     this.active = false
-    if (wasActive) this.onListeningChange?.(false)
+    if (wasActive) {
+      this.onListeningChange?.(false)
+      this.onLevel?.(0)
+    }
   }
 }

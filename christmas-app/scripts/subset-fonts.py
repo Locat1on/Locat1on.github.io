@@ -1,4 +1,4 @@
-"""生成自托管字体子集（Noto Serif SC 400/600 与 Instrument Serif 400）。
+"""生成自托管字体子集（Xiaolai、Noto Serif SC 与 Instrument Serif）。
 
 用法（在 christmas-app 目录或任意目录执行均可）：
     python scripts/subset-fonts.py
@@ -24,6 +24,7 @@ APP_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = APP_ROOT / 'public' / 'fonts'
 
 FONTS = [
+    ('Xiaolai', 'xiaolai.woff2'),
     ('Noto+Serif+SC:wght@400', 'noto-serif-sc-400.woff2'),
     ('Noto+Serif+SC:wght@600', 'noto-serif-sc-600.woff2'),
     ('Instrument+Serif', 'instrument-serif-400.woff2'),
@@ -57,6 +58,8 @@ def collect_source_text() -> str:
 
 
 def fetch_ttf_url(css_query: str) -> str:
+    if css_query == 'Xiaolai':
+        return 'https://github.com/lxgw/kose-font/releases/download/v3.126/Xiaolai-Regular.ttf'
     url = f'https://fonts.googleapis.com/css2?family={css_query}&display=swap'
     css = urllib.request.urlopen(url, timeout=60).read().decode('utf-8')
     match = re.search(r'url\((https://[^)]+\.ttf)\)', css)
@@ -108,6 +111,12 @@ def main() -> None:
         source = download_source(css_query, cache_dir, args.refresh)
         out_path = OUT_DIR / filename
         build_subset(source, out_path, text)
+        if css_query != 'Instrument+Serif':
+            with TTFont(out_path) as font:
+                cmap = font.getBestCmap()
+                missing = sorted({c for c in text if '\u4e00' <= c <= '\u9fff' and ord(c) not in cmap})
+                if missing:
+                    raise ValueError(f"{filename} 缺少汉字：{''.join(missing)}")
         kb = out_path.stat().st_size / 1024
         print(f'已生成 {out_path.relative_to(APP_ROOT)}：{kb:.1f} KB')
 

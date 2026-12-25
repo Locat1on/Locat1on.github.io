@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { Music2, Pause, Play } from 'lucide-react'
 import type { AudioPreferences } from '@/data/types'
 import { audioManager } from '@/audio/audioManager'
 import { MELODIES, TINE_KEYS } from '@/audio/melodies'
@@ -9,12 +9,14 @@ interface MusicDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   preferences: AudioPreferences
+  onSwitchMelody: (id: string) => void
 }
 
 export function MusicDrawer({
   open,
   onOpenChange,
   preferences,
+  onSwitchMelody,
 }: MusicDrawerProps) {
   const [melodyId, setMelodyId] = useState(() => audioManager.getMelodyId())
   const [activeMidi, setActiveMidi] = useState<number | null>(null)
@@ -32,9 +34,8 @@ export function MusicDrawer({
 
   const selectMelody = (id: string) => {
     audioManager.unlock()
-    audioManager.setMelody(id)
-    audioManager.setEnabled(true)
     setMelodyId(id)
+    onSwitchMelody(id)
   }
 
   const togglePlay = () => {
@@ -54,32 +55,32 @@ export function MusicDrawer({
       open={open}
       onOpenChange={onOpenChange}
       title="曲匣"
-      description="挑一段旋律让它在背景里转，也可以亲手弹几颗八音梳齿。"
+      description="换一首曲子时，底座的发条会替你重新上紧。"
       maxHeight="84dvh"
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <div className="flex items-center justify-between pb-3">
+        <div className="flex items-center justify-between rounded-xl border border-[#E5C58D]/25 bg-[#142749] px-4 py-3">
           <div className="text-left">
-            <p className="text-xs text-ink-muted">循环旋律</p>
-            <p className="mt-0.5 text-xs text-ink">
-              {preferences.enabled ? '八音盒正在转动' : '当前已暂停'}
+            <p className="font-serif text-sm text-[#E5C58D]">八音盒旋律</p>
+            <p className="mt-0.5 text-xs text-[#B9CBE0]">
+              {preferences.enabled ? '发条转动中' : '已暂停（音量设置已保留）'}
             </p>
           </div>
           <button
             type="button"
             onClick={togglePlay}
             aria-label={preferences.enabled ? '暂停八音盒' : '播放八音盒'}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-paper text-ink transition-colors hover:bg-surface-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/40"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5C58D]/45 text-[#E5C58D] transition-colors hover:bg-[#1A3358] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C58D]"
           >
             {preferences.enabled ? (
-              <Pause className="h-4 w-4" strokeWidth={1.5} />
+              <Pause className="h-4 w-4" strokeWidth={1.6} />
             ) : (
-              <Play className="h-4 w-4" strokeWidth={1.5} />
+              <Play className="h-4 w-4" strokeWidth={1.6} />
             )}
           </button>
         </div>
 
-        <div className="space-y-2">
+        <div className="mt-4 space-y-2">
           {MELODIES.map((song) => {
             const selected = song.id === melodyId
             return (
@@ -88,56 +89,43 @@ export function MusicDrawer({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => selectMelody(song.id)}
-                className={`flex w-full items-center justify-between gap-3 rounded-[10px] px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/35 ${
+                className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C58D] ${
                   selected
-                    ? 'bg-paper text-accent-teal'
-                    : 'text-ink hover:bg-paper/65'
+                    ? 'border-[#E5C58D]/60 bg-[#1A3358] text-[#E5C58D]'
+                    : 'border-[#E5C58D]/14 bg-[#142749] text-[#F3F7FA] hover:border-[#E5C58D]/35'
                 }`}
               >
                 <div className="min-w-0">
                   <p className="font-serif text-[15px] font-semibold">{song.title}</p>
-                  <p className="mt-0.5 text-xs text-ink-muted">{song.mood}</p>
+                  <p className="mt-0.5 text-xs text-[#B9CBE0]">{song.mood}</p>
                 </div>
-                <span
-                  className={`shrink-0 text-[11px] ${
-                    selected && preferences.enabled ? 'text-accent-teal' : 'text-ink-muted'
-                  }`}
-                >
-                  {selected ? (preferences.enabled ? '播放中' : '已选') : ''}
-                </span>
+                <Music2 className={`h-4 w-4 shrink-0 ${selected ? 'text-[#E5C58D]' : 'text-[#B9CBE0]/40'}`} strokeWidth={1.5} />
               </button>
             )
           })}
         </div>
 
-        <div className="mt-7 flex items-baseline justify-between">
-          <p className="font-serif text-sm font-semibold text-ink">手弹八音梳齿</p>
-          <p className="text-[11px] text-ink-muted">轻点梳齿试听单音</p>
+        <div className="mt-6 flex items-baseline justify-between">
+          <p className="font-serif text-sm font-semibold text-[#E5C58D]">试听梳齿</p>
+          <p className="text-[11px] text-[#B9CBE0]">轻点试听单音</p>
         </div>
 
-        <div className="mt-3 flex h-36 items-end gap-1.5 rounded-[12px] bg-paper px-3 pt-4 pb-3">
-          {TINE_KEYS.map((key, index) => {
+        <div className="mt-3 grid grid-cols-4 gap-2 rounded-xl border border-[#E5C58D]/20 bg-[#0C1830] p-3">
+          {TINE_KEYS.map((key) => {
             const lit = activeMidi === key.midi
-            const toothHeight = 88 - index * 5
             return (
               <button
                 key={key.noteName}
                 type="button"
                 onClick={() => strikeTine(key.midi)}
-                aria-label={`弹奏音阶 ${key.label}，音高 ${key.midi}`}
-                className="flex h-full flex-1 flex-col items-center justify-end gap-1.5 rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-frost/40"
+                aria-label={`试听音阶 ${key.label}`}
+                className={`flex min-h-[48px] min-w-[44px] items-center justify-center rounded-lg border text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C58D] ${
+                  lit
+                    ? 'border-[#FFD998] bg-[#E5C58D] text-[#101D38]'
+                    : 'border-[#E5C58D]/25 bg-[#1A3358] text-[#F3F7FA] hover:border-[#E5C58D]/60'
+                }`}
               >
-                <span
-                  style={{ height: `${toothHeight}px` }}
-                  className={`flex w-full items-end justify-center rounded-[6px] pb-2 text-[10px] transition-colors duration-150 ${
-                    lit ? 'bg-accent-teal text-paper' : 'bg-surface-warm text-ink'
-                  }`}
-                >
-                  {key.label}
-                </span>
-                <span className="font-display text-[11px] leading-none text-ink-muted">
-                  {key.noteName}
-                </span>
+                {key.label}
               </button>
             )
           })}

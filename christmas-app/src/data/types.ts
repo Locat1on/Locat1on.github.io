@@ -1,11 +1,20 @@
+export type ShowStage =
+  | 'gift'
+  | 'unwrapping'
+  | 'unlit'
+  | 'lighting'
+  | 'explore'
+  | 'doubleStar'
+
 export interface SiteConfig {
   title: string
-  subtitle: string
+  giftTagTitle: string
+  nickname: string
   commemorativeDate: string
+  mainBlessing: string
+  doubleStarLine: string
+  voiceUrl: string
   passphrases: string[]
-  letterParagraphs: string[]
-  handwrittenTargets: string[]
-  compatibilityNotice: string
 }
 
 export interface FortuneItem {
@@ -26,4 +35,9 @@ export interface AudioPreferences {
   musicBoxVolume: number
   snowWindVolume: number
   fireplaceVolume: number
+}
+
+export interface ProgressState {
+  lit: boolean
+  giftOpened: boolean
 }

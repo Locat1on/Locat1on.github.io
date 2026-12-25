@@ -9,22 +9,23 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
     <Toaster
       position="top-center"
-      theme="light"
+      theme="dark"
       visibleToasts={2}
       gap={8}
       toastOptions={{
         style: {
-          background: '#EFEAE0',
-          color: '#23201C',
-          border: 'none',
+          background: '#101D38',
+          color: '#F3F7FA',
+          border: '1px solid rgba(229, 197, 141, 0.32)',
           borderRadius: '10px',
-          boxShadow: '0 12px 32px -12px rgba(35, 32, 28, 0.2)',
+          boxShadow: '0 14px 36px -12px rgba(4, 10, 24, 0.65)',
           padding: '10px 16px',
-          fontSize: '13px',
+          fontFamily: 'var(--winter-font)',
+          fontSize: '14px',
           width: 'fit-content',
           maxWidth: 'calc(100vw - 32px)',
         },
-        descriptionClassName: 'text-[#6D665D]',
+        descriptionClassName: 'text-[#B9CBE0]',
       }}
     />
   </React.StrictMode>,

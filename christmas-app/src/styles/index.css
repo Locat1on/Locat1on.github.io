@@ -5,46 +5,32 @@
 @custom-variant dark (&:is(.dark *));
 
 @font-face {
-  font-family: "Noto Serif SC";
-  font-style: normal;
+  font-family: "Xiaolai";
   font-weight: 400;
   font-display: swap;
-  src: url("/christmas/fonts/noto-serif-sc-400.woff2") format("woff2");
+  src: url("/christmas/fonts/xiaolai.woff2") format("woff2");
 }
 
-@font-face {
-  font-family: "Noto Serif SC";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/christmas/fonts/noto-serif-sc-600.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/christmas/fonts/instrument-serif-400.woff2") format("woff2");
+:root {
+  --winter-font: "Xiaolai", "Kaiti SC", KaiTi, cursive;
+  font-synthesis: none;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-surface: var(--surface);
-  --color-surface-warm: var(--surface-warm);
-  --color-rule: var(--rule);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-accent-frost: var(--accent-frost);
-  --color-accent-teal: var(--accent-teal);
-  --color-surface-frost: var(--surface-frost);
-  --color-accent-brass: var(--accent-brass);
-  --color-accent-wax: var(--accent-wax);
+  --font-hand: var(--winter-font);
+  --color-night: var(--night);
+  --color-night-panel: var(--night-panel);
+  --color-night-raised: var(--night-raised);
+  --color-gold: var(--gold);
+  --color-burgundy: var(--burgundy);
+  --color-ice: var(--ice);
+  --color-snow-text: var(--snow-text);
+  --color-snow-muted: var(--snow-muted);
+  --color-candle: var(--candle);
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
-  --font-display: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--winter-font);
+  --font-serif: var(--winter-font);
+  --font-display: var(--winter-font);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -64,46 +50,43 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
 }
 
 :root {
-  --paper: #F6F2EA;
-  --surface: #EFEAE0;
-  --surface-warm: #EAE3D6;
-  --rule: #DDD5C7;
-  --ink: #23201C;
-  --ink-muted: #6D665D;
-  --accent-frost: #586F7E;
-  --accent-teal: #264C5E;
-  --surface-frost: #E1E8EC;
-  --accent-brass: #A89778;
-  --accent-wax: #7A2E52;
+  --night: #101D38;
+  --night-panel: #101D38;
+  --night-raised: #1A3358;
+  --gold: #E5C58D;
+  --burgundy: #823653;
+  --ice: #A9D6ED;
+  --snow-text: #F3F7FA;
+  --snow-muted: #B9CBE0;
+  --candle: #FFD998;
 
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: var(--surface);
-  --card-foreground: var(--ink);
-  --popover: var(--surface);
-  --popover-foreground: var(--ink);
-  --primary: var(--accent-teal);
-  --primary-foreground: var(--paper);
-  --secondary: var(--surface);
-  --secondary-foreground: var(--ink);
-  --muted: var(--surface);
-  --muted-foreground: var(--ink-muted);
-  --accent: var(--surface-frost);
-  --accent-foreground: var(--accent-teal);
-  --destructive: var(--accent-wax);
-  --border: var(--rule);
-  --input: var(--rule);
-  --ring: var(--accent-frost);
-  --radius: 0.375rem;
+  --background: #101D38;
+  --foreground: #F3F7FA;
+  --card: #142749;
+  --card-foreground: #F3F7FA;
+  --popover: #101D38;
+  --popover-foreground: #F3F7FA;
+  --primary: #E5C58D;
+  --primary-foreground: #101D38;
+  --secondary: #1A3358;
+  --secondary-foreground: #F3F7FA;
+  --muted: #1A3358;
+  --muted-foreground: #B9CBE0;
+  --accent: #234266;
+  --accent-foreground: #E5C58D;
+  --destructive: #C96B84;
+  --border: #2B4770;
+  --input: #2B4770;
+  --ring: #E5C58D;
+  --radius: 0.625rem;
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -112,214 +95,156 @@
     -webkit-tap-highlight-color: transparent;
   }
   html {
-    background-color: var(--paper);
-    color: var(--ink);
-    color-scheme: light;
-    overflow-x: clip;
-    overscroll-behavior-y: none;
-    overscroll-behavior-x: none;
+    background-color: #101D38;
+    color: #F3F7FA;
+    color-scheme: dark;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
   body {
     @apply bg-background text-foreground;
     margin: 0;
-    max-width: 100%;
-    overflow-x: clip;
-    overscroll-behavior-y: none;
-    font-family: var(--font-sans);
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-family: var(--winter-font);
   }
 }
 
-/* 唯一折角纸页：仅用于仪式短笺信纸本身，不在按钮、标签或气泡上复用 */
-.paper-letter {
-  --fold-size: 26px;
-  position: relative;
-  background-color: transparent;
-  background-image: conic-gradient(
-    from 90deg at calc(100% - var(--fold-size)) 0px,
-    transparent 0deg,
-    transparent 45deg,
-    #fcf9f2 45.3deg
-  );
-  filter:
-    drop-shadow(0 14px 24px -14px rgba(35, 32, 28, 0.24))
-    drop-shadow(0 2px 5px -2px rgba(35, 32, 28, 0.08));
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(-1.5%, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(1.5%, -2%, 0) scaleY(1.08);
+  }
 }
 
-.paper-letter::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: var(--fold-size);
-  height: var(--fold-size);
-  pointer-events: none;
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
-  background: linear-gradient(225deg, #fbf8f1 0%, #ece6da 22%, #d9d0bf 100%);
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.9;
+  }
 }
 
-/* 极低透明度纸纹颗粒，纯内联 SVG filter，无网络请求 */
-.paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+@keyframes ribbon-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
 }
 
-@keyframes paper-blur-in {
+@keyframes gift-shake-once {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  16% {
+    transform: rotate(-5deg) translateY(-1.5px);
+  }
+  32% {
+    transform: rotate(5deg) translateY(-2px);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(-1px);
+  }
+  68% {
+    transform: rotate(3deg) translateY(0);
+  }
+  84% {
+    transform: rotate(-1.5deg) translateY(0);
+  }
+}
+
+@keyframes hint-pulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes root-ember-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.animate-aurora-drift {
+  animation: aurora-drift 14s ease-in-out infinite;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 4.2s ease-in-out infinite;
+}
+
+.animate-ribbon-sway {
+  animation: ribbon-sway 3.4s ease-in-out infinite;
+}
+
+.animate-gift-shake-once {
+  animation: gift-shake-once 1.05s ease-in-out 1;
+}
+
+.animate-root-ember {
+  animation: root-ember-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes stage-fade-in {
   from {
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
   }
 }
 
-@keyframes ring-rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-paper-blur-in {
-  animation: paper-blur-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-ring-rotate {
-  animation: ring-rotate 36s linear infinite;
-}
-
-.animate-ring-rotate-paused {
-  animation: ring-rotate 36s linear infinite;
-  animation-play-state: paused;
-}
-
-@keyframes act-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.animate-act-enter {
-  animation: act-fade-in 0.65s ease-out both;
-}
-
-@keyframes tree-snow-fall {
-  0% {
-    transform: translateY(-30px);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.9;
-  }
-  88% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(175px);
-    opacity: 0;
-  }
-}
-
-@keyframes tree-twinkle {
-  0%,
-  100% {
-    opacity: 0.14;
-  }
-  50% {
-    opacity: 0.34;
-  }
-}
-
-@keyframes tree-star-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.08);
-  }
-}
-
-@keyframes doll-sway {
-  0%,
-  100% {
-    transform: rotate(-1.4deg);
-  }
-  50% {
-    transform: rotate(1.4deg);
-  }
-}
-
-.animate-doll-sway {
-  animation: doll-sway 5.4s ease-in-out infinite;
-}
-
-@keyframes stage-snow-fall {
-  0% {
-    transform: translateY(-26px);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.9;
-  }
-  88% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(235px);
-    opacity: 0;
-  }
-}
-
-@keyframes key-rock {
-  0%,
-  100% {
-    transform: rotate(-10deg);
-  }
-  50% {
-    transform: rotate(14deg);
-  }
-}
-
-.animate-stage-snow {
-  animation: stage-snow-fall 12s linear infinite;
-}
-
-.animate-key-rock {
-  animation: key-rock 3.6s ease-in-out infinite;
-}
-
-.animate-tree-snow {
-  animation: tree-snow-fall 11s linear infinite;
-}
-
-.animate-tree-twinkle {
-  animation: tree-twinkle 2.8s ease-in-out infinite;
-}
-
-.animate-tree-star {
-  animation: tree-star-pulse 3.4s ease-in-out infinite;
+.animate-stage-fade-in {
+  animation: stage-fade-in 0.45s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-paper-blur-in,
-  .animate-act-enter,
-  .animate-ring-rotate,
-  .animate-ring-rotate-paused,
-  .animate-tree-snow,
-  .animate-tree-twinkle,
-  .animate-tree-star,
-  .animate-doll-sway,
-  .animate-stage-snow,
-  .animate-key-rock {
+  .animate-aurora-drift,
+  .animate-star-twinkle,
+  .animate-ribbon-sway,
+  .animate-root-ember,
+  .animate-gift-shake-once,
+  .animate-hint-pulse {
     animation: none !important;
   }
+}
+
+.winter-caption, .winter-action {
+  color: #f5f3ec;
+  font-family: var(--winter-font);
+  text-shadow: 0 1px 5px #081225;
+}
+
+.winter-action {
+  min-height: 44px;
+  padding: 0 14px;
+  letter-spacing: .12em;
+  font-size: 17px;
+  background: linear-gradient(90deg, transparent, #efd6a0, transparent) center bottom 4px / 100% 1px no-repeat;
+}
+
+.winter-action:hover, .winter-action:focus-visible {
+  color: #ffdfaa;
 }
